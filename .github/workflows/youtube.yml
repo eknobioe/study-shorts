@@ -1,0 +1,43 @@
+# 毎日1本、勉強ショートを YouTube に予約で上げる（無料の GitHub Actions）。中身は .github/scripts/yt_upload.py
+# 鍵（YT_CLIENT_ID・YT_CLIENT_SECRET・YT_REFRESH_TOKEN）が Secrets に入るまでは、何もしないで終わる。
+name: YouTube
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "upload（次の1本を上げる） / check（鍵の確認・つながったチャンネル名を出す）"
+        default: upload
+  schedule:
+    - cron: "0 22 * * *"             # 毎朝 7:00（日本時間）。次の1本を、その日の 18:00 公開で予約する
+
+permissions:
+  contents: write
+
+concurrency:
+  group: youtube
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: 実行
+        env:
+          MODE: ${{ github.event.inputs.mode || 'upload' }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python3 .github/scripts/yt_upload.py "$MODE"
+      - name: 記録を保存
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -e youtube-queue/done ]; then git add youtube-queue/done; fi
+          if ! git diff --cached --quiet; then
+            git commit -m "YouTubeに上げた記録を更新"
+            git pull --rebase origin main && git push origin HEAD:main
+          fi
