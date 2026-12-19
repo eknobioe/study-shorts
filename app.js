@@ -354,7 +354,7 @@
         <div class="stat"><b>${Object.keys(S.seen).length}</b><span>解いたショート</span></div></div>
       <div class="acc"><h3>教科ごとの正答率</h3>${rows}</div>
       <p class="note">きろくは、この端末のブラウザの中だけに保存されます。ログインも通信もありません。</p>
-      <p class="note credit">音声：VOICEVOX:No.7</p>
+      <p class="note credit">音声：VOICEVOX:No.7／Kokoro-82M（Apache-2.0）</p>
       <button class="reset" type="button" id="resetBtn">きろくを消す</button>`;
     $("#resetBtn").addEventListener("click", () => {
       if (confirm("きろくをすべて消します。よろしいですか？")) { S = defaults(); save(); updateHud(); openSheet(); }

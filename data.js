@@ -12,17 +12,17 @@ window.PACKS.push({
     {
       id: "en-01", subject: "英語", grade: 1, title: "三単現の s",
       slides: [
-        { big: "he や she のとき\n動詞に s がつくのはなぜ？", cap: "「He plays tennis.」この s、どうしてつくのでしょう。", say: "ヒー プレイズ テニス。この、エスはどうしてつくのでしょう。", ms: 4962,
+        { big: "he や she のとき\n動詞に s がつくのはなぜ？", cap: "「He plays tennis.」この s、どうしてつくのでしょう。", say: "[[He plays tennis.]] この、エスはどうしてつくのでしょう。", ms: 3786,
           viz: { t: "eq", lines: ["I play tennis.", "He play**s** tennis."] } },
-        { big: "3人称・単数・現在\nなら動詞に s", cap: "主語が he、she、it、Tom など1人や1つで、現在の文なら、動詞に s をつけます。", say: "主語がヒー、シー、イット、トムなど、一人や一つで現在の文なら、動詞にエスをつけます。", ms: 7050,
+        { big: "3人称・単数・現在\nなら動詞に s", cap: "主語が he、she、it、Tom など1人や1つで、現在の文なら、動詞に s をつけます。", say: "主語が [[he]]、[[she]]、[[it]]、[[Tom]] など、一人や一つで現在の文なら、動詞にエスをつけます。", ms: 6810,
           viz: { t: "cards", rows: [["he / she / it", "plays"], ["Tom", "likes"]] } },
-        { big: "s ではなく es のとき", cap: "go は goes、watch は watches のように、es をつける動詞もあります。", say: "ゴーはゴーズ、ウォッチはウォッチィズのように、イーエスをつける動詞もあります。", ms: 5082,
+        { big: "s ではなく es のとき", cap: "go は goes、watch は watches のように、es をつける動詞もあります。", say: "[[go]] は [[goes]]、[[watch]] は [[watches]] のように、イーエスをつける動詞もあります。", ms: 6018,
           viz: { t: "cards", rows: [["go", "goes"], ["watch", "watches"]] } },
-        { big: "形がかわる動詞", cap: "study は y を i にかえて studies、have は has になります。", say: "スタディはワイをアイにかえてスタディーズ、ハブはハズになります。", ms: 3978,
+        { big: "形がかわる動詞", cap: "study は y を i にかえて studies、have は has になります。", say: "[[study]] はワイをアイにかえて [[studies]]、[[have]] は [[has]] になります。", ms: 5130,
           viz: { t: "cards", rows: [["study", "studies"], ["have", "has"]] } },
-        { big: "he・she・it なら\n動詞に s（es）", cap: "まとめ。主語が単数の he、she、it などなら、動詞に s か es をつけよう。", say: "まとめです。主語が単数のヒー、シー、イットなどなら、動詞にエスかイーエスをつけましょう。", ms: 6594 }
+        { big: "he・she・it なら\n動詞に s（es）", cap: "まとめ。主語が単数の he、she、it などなら、動詞に s か es をつけよう。", say: "まとめです。主語が単数の [[he]]、[[she]]、[[it]] などなら、動詞にエスかイーエスをつけましょう。", ms: 6450 }
       ],
-      quiz: { question: "She ___ English every day.", say: "シー ブランク イングリッシュ エブリデイ。ブランクに入る形はどれでしょう。", choices: ["study", "studies", "studying"], answer: 1,
+      quiz: { question: "She ___ English every day.", say: "[[She, blank, English every day.]] 空らんに入る形はどれでしょう。", choices: ["study", "studies", "studying"], answer: 1,
         explain: "主語が she で現在の文なので、study は y を i にかえて es をつけ、studies にします。" }
     },
     {
@@ -30,15 +30,15 @@ window.PACKS.push({
       slides: [
         { big: "am・is・are と\nplay・like のちがい", cap: "英語の動詞は2種類。be動詞と一般動詞です。", say: "英語の動詞は二種類あります。ビー動詞と一般動詞です。", ms: 4122,
           viz: { t: "cards", rows: [["be動詞", "am / is / are"], ["一般動詞", "play / like"]], op: "：" } },
-        { big: "be動詞は主語で決まる", cap: "I には am、you や複数には are、he・she・it には is を使います。", say: "アイにはアム、ユーや複数にはアー、ヒー、シー、イットにはイズを使います。", ms: 5778,
+        { big: "be動詞は主語で決まる", cap: "I には am、you や複数には are、he・she・it には is を使います。", say: "[[I]] には [[am]]、[[you]] や複数には [[are]]、[[he]]、[[she]]、[[it]] には [[is]] を使います。", ms: 6162,
           viz: { t: "cards", rows: [["I", "am"], ["you / we / they", "are"], ["he / she / it", "is"]] } },
-        { big: "否定文のつくり方", cap: "be動詞は not をつけるだけ。一般動詞は do not を動詞の前に入れます。", say: "ビー動詞はノットをつけるだけ。一般動詞はドゥー ノットを動詞の前に入れます。", ms: 5418,
+        { big: "否定文のつくり方", cap: "be動詞は not をつけるだけ。一般動詞は do not を動詞の前に入れます。", say: "ビー動詞は [[not]] をつけるだけ。一般動詞は [[do not]] を動詞の前に入れます。", ms: 5802,
           viz: { t: "eq", lines: ["I am **not** a cat.", "I **do not** like cats."] } },
-        { big: "he や she のときは\ndoes not", cap: "主語が he や she の一般動詞は does not。動詞は s のない原形です。", say: "主語がヒーやシーの一般動詞は、ダズ ノットを使います。動詞はエスのない原形です。", ms: 6306,
+        { big: "he や she のときは\ndoes not", cap: "主語が he や she の一般動詞は does not。動詞は s のない原形です。", say: "主語が [[he]] や [[she]] の一般動詞は、[[does not]] を使います。動詞はエスのない原形です。", ms: 6594,
           viz: { t: "eq", lines: ["He **does not** play tennis.", "play に s はつけない"] } },
-        { big: "be動詞は not\n一般動詞は do / does not", cap: "be動詞の否定は not、一般動詞の否定は do not か does not です。", say: "ビー動詞の否定はノット、一般動詞の否定はドゥー ノットかダズ ノットです。", ms: 5634 }
+        { big: "be動詞は not\n一般動詞は do / does not", cap: "be動詞の否定は not、一般動詞の否定は do not か does not です。", say: "ビー動詞の否定は [[not]]、一般動詞の否定は [[do not]] か [[does not]] です。", ms: 5418 }
       ],
-      quiz: { question: "He ___ not play tennis.", say: "ヒー ブランク ノット プレイ テニス。ブランクに入る言葉はどれでしょう。", choices: ["is", "does", "are"], answer: 1,
+      quiz: { question: "He ___ not play tennis.", say: "[[He, blank, not play tennis.]] 空らんに入る言葉はどれでしょう。", choices: ["is", "does", "are"], answer: 1,
         explain: "play は一般動詞です。主語が he なので does not を使い、play は原形のままです。" }
     },
     {
@@ -46,15 +46,15 @@ window.PACKS.push({
       slides: [
         { big: "play は played\nでは go は？", cap: "過去の文では、動詞の形がかわります。", say: "過去の文では、動詞の形がかわります。", ms: 3138,
           viz: { t: "cards", rows: [["play", "played"], ["go", "？"]] } },
-        { big: "ふつうは ed をつける", cap: "play は played、walk は walked。ふつうの動詞は ed をつけます。", say: "プレイはプレイド、ウォークはウォークト。ふつうの動詞は、イーディーをつけます。", ms: 5250,
+        { big: "ふつうは ed をつける", cap: "play は played、walk は walked。ふつうの動詞は ed をつけます。", say: "[[play]] は [[played]]、[[walk]] は [[walked]]。ふつうの動詞は、イーディーをつけます。", ms: 5610,
           viz: { t: "cards", rows: [["play", "played"], ["walk", "walked"]] } },
-        { big: "ed をつけない\n不規則動詞", cap: "go は went、see は saw、eat は ate。形そのものがかわります。", say: "ゴーはウェント、シーはソー、イートはエイト。形そのものがかわります。", ms: 5202,
+        { big: "ed をつけない\n不規則動詞", cap: "go は went、see は saw、eat は ate。形そのものがかわります。", say: "[[go]] は [[went]]、[[see]] は [[saw]]、[[eat]] は [[ate]]。形そのものがかわります。", ms: 5850,
           viz: { t: "cards", rows: [["go", "went"], ["see", "saw"], ["eat", "ate"]] } },
-        { big: "まだまだあるよ", cap: "have は had、make は made、come は came。これも覚えましょう。", say: "ハブはハド、メイクはメイド、カムはケイム。これも覚えましょう。", ms: 4794,
+        { big: "まだまだあるよ", cap: "have は had、make は made、come は came。これも覚えましょう。", say: "[[have]] は [[had]]、[[make]] は [[made]]、[[come]] は [[came]]。これも覚えましょう。", ms: 5586,
           viz: { t: "cards", rows: [["have", "had"], ["make", "made"], ["come", "came"]] } },
         { big: "不規則動詞は\n1つずつ覚える", cap: "不規則動詞にはルールがないので、よく使うものから1つずつ覚えましょう。", say: "不規則動詞にはルールがないので、よく使うものから一つずつ覚えましょう。", ms: 4770 }
       ],
-      quiz: { question: "I ___ my friend yesterday.（昨日、友だちに会いました）", say: "アイ ブランク マイ フレンド イエスタデイ。昨日、友だちに会いました。ブランクに入る形はどれでしょう。", choices: ["see", "saw", "seen"], answer: 1,
+      quiz: { question: "I ___ my friend yesterday.（昨日、友だちに会いました）", say: "[[I, blank, my friend yesterday.]] 昨日、友だちに会いました。空らんに入る形はどれでしょう。", choices: ["see", "saw", "seen"], answer: 1,
         explain: "yesterday は過去を表すので、see の過去形 saw を使います。" }
     },
     {
@@ -62,15 +62,15 @@ window.PACKS.push({
       slides: [
         { big: "「〜より…」を\n英語でいうと？", cap: "2つをくらべるときは、比較級を使います。", say: "二つをくらべるときは、比較級を使います。", ms: 3282,
           viz: { t: "eq", lines: ["Ken is **taller than** Mike."] } },
-        { big: "短い語は er をつける", cap: "tall は taller。big は g を重ねて bigger になります。", say: "トールはトーラー。ビッグはジーを重ねて、ビガーになります。", ms: 4098,
+        { big: "短い語は er をつける", cap: "tall は taller。big は g を重ねて bigger になります。", say: "[[tall]] は [[taller]]。[[big]] はジーを重ねて、[[bigger]] になります。", ms: 4770,
           viz: { t: "cards", rows: [["tall", "taller"], ["big", "bigger"]] } },
-        { big: "長い語は more をつける", cap: "beautiful や interesting のような長い語は、前に more を置きます。", say: "ビューティフルやインタレスティングのような長い語は、前にモアを置きます。", ms: 4530,
+        { big: "長い語は more をつける", cap: "beautiful や interesting のような長い語は、前に more を置きます。", say: "[[beautiful]] や [[interesting]] のような長い語は、前に [[more]] を置きます。", ms: 5298,
           viz: { t: "cards", rows: [["beautiful", "more beautiful"], ["interesting", "more interesting"]] } },
-        { big: "「〜より」は than", cap: "くらべる相手の前には than。good は better という特別な形です。", say: "くらべる相手の前にはザンを置きます。グッドはベターという特別な形です。", ms: 5010,
+        { big: "「〜より」は than", cap: "くらべる相手の前には than。good は better という特別な形です。", say: "くらべる相手の前には [[than]] を置きます。[[good]] は [[better]] という特別な形です。", ms: 5754,
           viz: { t: "eq", lines: ["Ken runs faster **than** me.", "good → **better**"] } },
-        { big: "短い語は er\n長い語は more", cap: "短い語には er、長い語には more をつけて、相手の前に than を置きます。", say: "短い語にはイーアール、長い語にはモアをつけて、相手の前にザンを置きましょう。", ms: 5850 }
+        { big: "短い語は er\n長い語は more", cap: "短い語には er、長い語には more をつけて、相手の前に than を置きます。", say: "短い語にはイーアール、長い語には [[more]] をつけて、相手の前に [[than]] を置きましょう。", ms: 6666 }
       ],
-      quiz: { question: "This book is ___ than that one.（interesting）", say: "ディス ブック イズ ブランク ザン ザット ワン。カッコ インタレスティング。ブランクに入る形はどれでしょう。", choices: ["interestinger", "more interesting", "most interesting"], answer: 1,
+      quiz: { question: "This book is ___ than that one.（interesting）", say: "[[This book is, blank, than that one.]] かっこの中は [[interesting]]。空らんに入る形はどれでしょう。", choices: ["interestinger", "more interesting", "most interesting"], answer: 1,
         explain: "interesting は長い語なので more をつけ、more interesting にします。" }
     },
     {
@@ -80,29 +80,29 @@ window.PACKS.push({
           viz: { t: "eq", lines: ["I **am running** now."] } },
         { big: "be動詞 ＋ 動詞ing", cap: "いましていることは、be動詞と動詞の ing 形を組み合わせて表します。", say: "いましていることは、ビー動詞と動詞のアイエヌジー形を組み合わせて表します。", ms: 5010,
           viz: { t: "eq", lines: ["**am / is / are** ＋ 動詞**ing**", "She is **singing**."] } },
-        { big: "ing のつけかた", cap: "play は playing。make は e をとって making、run は n を重ねて running。", say: "プレイはプレイング。メイクはイーをとってメイキング、ランはエヌを重ねてランニングです。", ms: 5538,
+        { big: "ing のつけかた", cap: "play は playing。make は e をとって making、run は n を重ねて running。", say: "[[play]] は [[playing]]。[[make]] はイーをとって [[making]]、[[run]] はエヌを重ねて [[running]] です。", ms: 6618,
           viz: { t: "cards", rows: [["play", "playing"], ["make", "making"], ["run", "running"]] } },
-        { big: "否定と疑問", cap: "否定は be動詞のあとに not。疑問文は be動詞を主語の前に出します。", say: "否定はビー動詞のあとにノット。疑問文はビー動詞を主語の前に出します。", ms: 4890,
+        { big: "否定と疑問", cap: "否定は be動詞のあとに not。疑問文は be動詞を主語の前に出します。", say: "否定はビー動詞のあとに [[not]]。疑問文はビー動詞を主語の前に出します。", ms: 4914,
           viz: { t: "eq", lines: ["He is **not** running.", "**Is** he running?"] } },
         { big: "be動詞 ＋ ing で\n「いま〜している」", cap: "be動詞と ing 形をセットにすると、いましている動作を表せます。", say: "ビー動詞とアイエヌジー形をセットにすると、いましている動作を表せます。", ms: 4866 }
       ],
-      quiz: { question: "He is ___ now.（run）", say: "ヒー イズ ブランク ナウ。カッコ ラン。ブランクに入る形はどれでしょう。", choices: ["run", "running", "runing"], answer: 1,
+      quiz: { question: "He is ___ now.（run）", say: "[[He is, blank, now.]] かっこの中は [[run]]。空らんに入る形はどれでしょう。", choices: ["run", "running", "runing"], answer: 1,
         explain: "進行形は be動詞 ＋ ing。run は n を重ねて running にします。" }
     },
     {
       id: "en-06", subject: "英語", grade: 2, title: "未来を表す will",
       slides: [
-        { big: "「あした〜するよ」\nは英語で？", cap: "これからのことは、will を使って言えます。", say: "これからのことは、ウィルを使って言えます。", ms: 2946,
+        { big: "「あした〜するよ」\nは英語で？", cap: "これからのことは、will を使って言えます。", say: "これからのことは、[[will]] を使って言えます。", ms: 2922,
           viz: { t: "eq", lines: ["I **will** play soccer tomorrow."] } },
-        { big: "will ＋ 動詞の原形", cap: "will のあとの動詞は、s も ing もつけない、もとの形（原形）です。", say: "ウィルのあとの動詞は、エスもアイエヌジーもつけない、もとの形の原形です。", ms: 5226,
+        { big: "will ＋ 動詞の原形", cap: "will のあとの動詞は、s も ing もつけない、もとの形（原形）です。", say: "[[will]] のあとの動詞は、エスもアイエヌジーもつけない、もとの形の原形です。", ms: 5514,
           viz: { t: "eq", lines: ["She will **play** tennis.", "plays や playing にしない"] } },
-        { big: "否定文は will not", cap: "will のあとに not を置きます。短くすると won't になります。", say: "ウィルのあとにノットを置きます。短くするとウォントになります。", ms: 3978,
+        { big: "否定文は will not", cap: "will のあとに not を置きます。短くすると won't になります。", say: "[[will]] のあとに [[not]] を置きます。短くすると [[won't]] になります。", ms: 5082,
           viz: { t: "eq", lines: ["I **will not** go.", "= I **won't** go."] } },
-        { big: "疑問文は will が先頭", cap: "will を主語の前に出します。答えは Yes, I will. か No, I won't. です。", say: "ウィルを主語の前に出します。答えは、イエス アイ ウィル、またはノー アイ ウォントです。", ms: 7578,
+        { big: "疑問文は will が先頭", cap: "will を主語の前に出します。答えは Yes, I will. か No, I won't. です。", say: "[[will]] を主語の前に出します。答えは、[[Yes, I will.]] または [[No, I won't.]] です。", ms: 6042,
           viz: { t: "eq", lines: ["**Will** you come?", "Yes, I will."] } },
-        { big: "will ＋ 原形で\n未来を表す", cap: "未来のことは、will のあとに動詞の原形を置いて表します。", say: "未来のことは、ウィルのあとに動詞の原形を置いて表します。", ms: 4170 }
+        { big: "will ＋ 原形で\n未来を表す", cap: "未来のことは、will のあとに動詞の原形を置いて表します。", say: "未来のことは、[[will]] のあとに動詞の原形を置いて表します。", ms: 4194 }
       ],
-      quiz: { question: "I will ___ to the park tomorrow.", say: "アイ ウィル ブランク トゥー ザ パーク トゥモロー。ブランクに入る形はどれでしょう。", choices: ["go", "goes", "going"], answer: 0,
+      quiz: { question: "I will ___ to the park tomorrow.", say: "[[I will, blank, to the park tomorrow.]] 空らんに入る形はどれでしょう。", choices: ["go", "goes", "going"], answer: 0,
         explain: "will のあとは動詞の原形です。go が正解です。" }
     },
 
