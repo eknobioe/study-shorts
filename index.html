@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3e9d7">
+  <title>スキマ勉強ショート（仮）</title>
+  <meta name="claude:search" content="中学生向けの勉強アプリ。短い動画のような説明スライドを縦にスワイプして見て、見終わるとすぐ3択クイズに答える。正解で経験値がたまり、レベル・連続日数・1日の目標が表示される。紙を切り貼りしたようなベージュとオレンジ色の見た目で、英語・数学・理科・社会を選べる。">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="top">
+      <nav class="chips" id="chips" aria-label="教科でしぼる"></nav>
+      <button class="hud" id="profileBtn" type="button" aria-label="きろくを見る">
+        <span class="ring" id="ring"><b id="ringNum">0</b></span>
+        <span class="lv" id="lvText">Lv1</span>
+      </button>
+    </header>
+    <main class="feed" id="feed" tabindex="-1" aria-label="ショートの一覧"></main>
+    <div class="start" id="start" role="dialog" aria-modal="true" aria-label="はじめる">
+      <div class="start-card">
+        <h1>スキマ勉強ショート</h1>
+        <p>1本30秒。見て、聞いて、クイズに答えよう。</p>
+        <button class="btn main" type="button" id="startSound">音ありで見る</button>
+        <button class="btn" type="button" id="startMute">音なしで見る</button>
+        <small>音声：VOICEVOX:No.7</small>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="sheet-wrap" id="sheet" hidden>
+      <div class="backdrop" id="sheetBack"></div>
+      <section class="sheet" role="dialog" aria-modal="true" aria-label="きろく">
+        <div class="sheet-head">
+          <h2>きろく</h2>
+          <button type="button" class="close" id="sheetClose" aria-label="閉じる">閉じる</button>
+        </div>
+        <div class="sheet-body" id="sheetBody"></div>
+      </section>
+    </div>
+  </div>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
