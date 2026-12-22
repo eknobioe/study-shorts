@@ -3,7 +3,7 @@
 #   使い方: bash .github/scripts/check_film.sh 動画.mp4
 set -uo pipefail
 f="$1"; bad=0; ng() { echo "だめ：$1"; bad=1; }
-size=$(ffprobe -v error -select_streams v -show_entries stream=width,height -of csv=p=0:s=x "$f" | head -1)
+size=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of default=nw=1:nk=1 "$f" | head -2 | paste -sd x)   # csv の形は ffprobe の版で末尾に区切りが付くので使わない
 sec=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$f"); sec=${sec%.*}
 log=$(ffmpeg -hide_banner -nostats -i "$f" -vf "scale=270:-2,freezedetect=n=-60dB:d=2,blackdetect=d=0.5" -af ebur128 -f null - 2>&1)
 vol=$(grep -E '^ +I: ' <<<"$log" | tail -1 | grep -oE -- '-?[0-9]+(\.[0-9]+)?' | head -1)
