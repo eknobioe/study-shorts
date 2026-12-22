@@ -32,6 +32,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -292,11 +293,18 @@ def cmd_retire(tok):
             bad += 1
             continue
         old = items[0]["status"]
+        fine = lambda st: st["privacyStatus"] == "private" and not st.get("publishAt")
         keep = {k: old[k] for k in ("embeddable", "license", "publicStatsViewable", "selfDeclaredMadeForKids", "containsSyntheticMedia") if k in old}
-        http("PUT", f"{API}/videos?part=status", json.dumps({"id": r["id"], "status": {**keep, "privacyStatus": "private"}}).encode(),
-             {"Authorization": f"Bearer {tok}", "Content-Type": "application/json; charset=UTF-8"})
-        now = get(tok, "videos", part="status", id=r["id"])["items"][0]["status"]
-        ok = now["privacyStatus"] == "private" and not now.get("publishAt")
+        now = old
+        if not fine(old):
+            now = http("PUT", f"{API}/videos?part=status", json.dumps({"id": r["id"], "status": {**keep, "privacyStatus": "private"}}).encode(),
+                       {"Authorization": f"Bearer {tok}", "Content-Type": "application/json; charset=UTF-8"})["status"]
+            for _ in range(6):   # 書きかえた直後は、古い状態が返ることがあるので、待って読み直す
+                time.sleep(10)
+                now = get(tok, "videos", part="status", id=r["id"])["items"][0]["status"]
+                if fine(now):
+                    break
+        ok = fine(now)
         print(f"{r['id']}: {old['privacyStatus']}（予約 {old.get('publishAt', 'なし')}）→ {now['privacyStatus']}（予約 {now.get('publishAt', 'なし')}）{'OK' if ok else '失敗'}")
         if ok:
             r["private_at"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
