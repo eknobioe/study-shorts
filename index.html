@@ -2,46 +2,25 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f3e9d7">
-  <title>スキマ勉強ショート（仮）</title>
-  <meta name="claude:search" content="中学生・高校生（中1〜高3）向けの勉強アプリ。短い動画のような説明スライドを縦にスワイプして見て、見終わるとすぐ3択クイズに答える。正解で経験値がたまり、レベル・連続日数・1日の目標が表示される。紙を切り貼りしたようなベージュとオレンジ色の見た目で、学年（中1〜高3）と、英語・数学・理科・社会を選べる。">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fff6e6">
+  <title>スキマ勉強ショート</title>
+  <meta name="description" content="中1〜高3の英語・数学・理科・社会を、先生と生徒の会話で30秒。見て、クイズに答えて、忘れたころに復習できる無料の勉強アプリ。">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="art/icon-192.png">
+  <link rel="apple-touch-icon" href="art/icon-192.png">
+  <link rel="preload" href="fonts/study.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="app" id="app">
-    <header class="top">
-      <select class="grade-sel" id="gradeSel" aria-label="学年でしぼる"></select>
-      <nav class="chips" id="chips" aria-label="教科でしぼる"></nav>
-      <button class="hud" id="profileBtn" type="button" aria-label="きろくを見る">
-        <span class="ring" id="ring"><b id="ringNum">0</b></span>
-        <span class="lv" id="lvText">Lv1</span>
-      </button>
-    </header>
-    <main class="feed" id="feed" tabindex="-1" aria-label="ショートの一覧"></main>
-    <div class="start" id="start" role="dialog" aria-modal="true" aria-label="はじめる">
-      <div class="start-card">
-        <h1>スキマ勉強ショート</h1>
-        <p>1本30秒。見て、聞いて、クイズに答えよう。</p>
-        <div class="grade-pick"><b>学年をえらぶ</b><div id="startGrades" role="group" aria-label="学年をえらぶ"></div></div>
-        <button class="btn main" type="button" id="startSound">音ありで見る</button>
-        <button class="btn" type="button" id="startMute">音なしで見る</button>
-        <small>音声：VOICEVOX:No.7／Kokoro-82M（Apache-2.0）</small>
-      </div>
-    </div>
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <div class="sheet-wrap" id="sheet" hidden>
-      <div class="backdrop" id="sheetBack"></div>
-      <section class="sheet" role="dialog" aria-modal="true" aria-label="きろく">
-        <div class="sheet-head">
-          <h2>きろく</h2>
-          <button type="button" class="close" id="sheetClose" aria-label="閉じる">閉じる</button>
-        </div>
-        <div class="sheet-body" id="sheetBody"></div>
-      </section>
-    </div>
+    <main class="page" id="page" tabindex="-1"></main>
+    <nav class="tabs" id="tabs" aria-label="メニュー"></nav>
   </div>
-  <script src="data.js"></script>
+  <section class="player" id="player" role="dialog" aria-modal="true" aria-label="動画" hidden></section>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <noscript>このアプリを使うには、ブラウザの JavaScript をオンにしてください。</noscript>
+  <script src="data/en.js"></script><script src="data/ma.js"></script><script src="data/sc.js"></script><script src="data/so.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

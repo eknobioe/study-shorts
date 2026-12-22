@@ -1,35 +1,90 @@
-# 毎日2本、勉強ショートを YouTube に予約で上げ、コメントを集めて返信を出す（無料の GitHub Actions）。中身は .github/scripts/yt_upload.py
+# 毎日4本（英・数・理・社を1本ずつ）、勉強ショートを組み立てて YouTube に予約で上げ、コメントを集め、再生リストに入れる（無料の GitHub Actions）。
+# 流れ：plan（きょう上げる4本を決める）→ film（4本を同時に組み立てる。1本10分くらい）→ run（上げる・記録する）
 # 鍵（YT_CLIENT_ID・YT_CLIENT_SECRET・YT_REFRESH_TOKEN）が Secrets に入るまでは、何もしないで終わる。
 name: YouTube
 
 on:
   push:
     branches: [main]
-    paths: ["comments/replies/*.json"]   # Claude が返信を書いて push したら、返信だけを出す
+    paths: ["comments/replies/*.json"]   # 返信を書いて push したら、返信だけを出す
   workflow_dispatch:
     inputs:
       mode:
-        description: "upload（返信を出す→次の2本を予約→コメントを集める→再生リスト） / check（鍵の確認） / comments（コメントを集めるだけ） / reply（返信を出すだけ） / playlists（再生リストだけ） / retire（retired の動画を非公開に）"
+        description: "upload（毎朝と同じ） / film（組み立てるだけ。上げない） / check（鍵の確認） / comments / reply / playlists（再生リストだけ） / retire（retired の動画を非公開に）"
         default: upload
   schedule:
-    - cron: "0 22 * * *"             # 毎朝 7:00（日本時間）。次の2本を、その日の 18:00 と 21:00 の公開で予約する
+    - cron: "0 22 * * *"             # 毎朝 7:00（日本時間）。次の4本を、16:00・18:00・21:00・次の日の 7:00 の公開で予約する
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: youtube
   cancel-in-progress: false
 
+env:
+  MODE: ${{ github.event_name == 'push' && 'reply' || github.event.inputs.mode || 'upload' }}
+
 jobs:
-  run:
+  plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 5
+    outputs:
+      ids: ${{ steps.next.outputs.ids }}
     steps:
       - uses: actions/checkout@v4
-      - name: 実行
+      - id: next
+        name: きょうの動画を決める
         env:
-          MODE: ${{ github.event_name == 'push' && 'reply' || github.event.inputs.mode || 'upload' }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: python3 .github/scripts/yt_upload.py next "$MODE" | tee -a "$GITHUB_OUTPUT"
+
+  film:
+    needs: plan
+    if: needs.plan.outputs.ids != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false               # 1本だめでも、ほかの3本は出す
+      matrix:
+        id: ${{ fromJSON(needs.plan.outputs.ids) }}
+    env:
+      ID: ${{ matrix.id }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 道具を入れる
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y >/dev/null && npm i --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: 動画を組み立てる
+        run: mkdir -p videos && NODE_PATH="$RUNNER_TEMP/pw/node_modules" node video/film.js "$ID" --mp4 "videos/$ID.mp4" --w 4 && ls -la videos/*.mp4 | tail -1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: film-${{ matrix.id }}
+          path: videos/${{ matrix.id }}.mp4
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
+
+  run:
+    needs: [plan, film]
+    if: always() && needs.plan.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        if: needs.plan.outputs.ids != '[]'
+        with:
+          pattern: film-*
+          path: videos
+          merge-multiple: true
+      - name: 実行
+        if: env.MODE != 'film'
+        env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}

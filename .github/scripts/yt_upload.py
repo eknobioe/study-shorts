@@ -1,9 +1,10 @@
-"""YouTube に、YouTube Data API（無料）で毎日2本、予約で上げる。GitHub Actions（.github/workflows/youtube.yml）が動かす。
+"""YouTube に、YouTube Data API（無料）で毎日4本（英・数・理・社を1本ずつ）、予約で上げる。GitHub Actions（.github/workflows/youtube.yml）が動かす。
 
-  python3 .github/scripts/yt_upload.py upload   # youtube-queue/*.json の次の2本を「予約」で上げる（1日2本）
+  python3 .github/scripts/yt_upload.py next     # 次に上げる動画の id を出す（ワークフローが、その動画を先に組み立てる）
+  python3 .github/scripts/yt_upload.py upload   # youtube-queue/*.json の次の4本を「予約」で上げる（1日4本）
   python3 .github/scripts/yt_upload.py check    # 鍵が正しいか、どのチャンネルにつながっているかを表示するだけ
   python3 .github/scripts/yt_upload.py comments # まだ返信していないコメントを comments/inbox.json に書く
-  python3 .github/scripts/yt_upload.py playlists # 公開ずみの動画を、学年・学年と教科ごとの再生リストに入れる（なければ作る）
+  python3 .github/scripts/yt_upload.py playlists # 公開ずみの動画を、学年（中1）・学年と教科（中1英語）・教科（中学英語）ごとの再生リストに入れる（なければ作る）
   python3 .github/scripts/yt_upload.py retire   # youtube-queue/retired/*.json の動画を非公開にする（消さない。予約も取り消す）
   python3 .github/scripts/yt_upload.py reply    # Claude が書いた comments/replies/*.json の返信を出す
 
@@ -19,12 +20,14 @@ comments/replies/<日付>.json に push する → push でこの Actions が re
 1つでも空なら「鍵がまだないので何もしない」と出して、エラーにせず終わる。
 
 youtube-queue/<番号>-<id>.json の中身:
-  {"video": "videos/en-01.mp4", "title": "...", "description": "...", 
+  {"short": "en-01", "video": "videos/en-01.mp4", "title": "...", "description": "...", 
    "tags": [...], "category_id": "27", "language": "ja", "made_for_kids": false}
-日付も時刻も入れない。動かした日から順に、日本時間 18:00 と 21:00（HOURS）に公開する予約で上げる。
+動画の mp4 はリポジトリに置かない。毎朝ワークフローが、台本・声・エンジンから組み立てて videos/ に置く（video/film.js）。
+日付も時刻も入れない。動かした日から順に、日本時間 7:00・16:00・18:00・21:00（HOURS）に公開する予約で上げる。
   公開の日 = いまから30分後より後で、前に上げた動画の公開より後の、いちばん早い枠
 上げたら youtube-queue/done/<名前>.json に動画のIDと公開の日時を書く（2回上げないため。ワークフローがコミットする）。
-1日に上げるのは枠の数（2本）まで。日本時間の同じ日に上げた分を数える。2026-12-22 かいとさん「二本に」で1本から変更。
+1日に上げるのは枠の数（4本）まで。日本時間の同じ日に上げた分を数える。2026-12-22 かいとさん「各教科1ずつ、毎日4投稿」。
+列は 英・数・理・社 の順にくり返すので、1日の4つの枠に4教科が1本ずつ入る（make_queue.py）。
 """
 import datetime as dt
 import glob
@@ -43,7 +46,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 QUEUE = os.path.join(ROOT, "youtube-queue")
 JST = dt.timezone(dt.timedelta(hours=9))
 COMMENTS = os.path.join(ROOT, "comments")
-HOURS = (18, 21)    # 毎日の公開の時刻（日本時間）。この数が1日の本数になる
+HOURS = (7, 16, 18, 21)    # 毎日の公開の時刻（日本時間）。この数が1日の本数になる
 PLAYLIST_MIN = 3    # 公開ずみがこの本数たまったら、再生リストを作る
 MAX_PLAYLIST_OPS = 20   # 1回に作る・足す数の上限（1つ50ユニット。残りは次の日）
 MAX_REPLIES = 30   # 1回に出す返信の上限（1件50ユニット。1日の上限は10,000）
@@ -207,7 +210,7 @@ def cmd_reply(tok):
 
 
 def playlist_plan(now):
-    """公開ずみの動画を、再生リストごとに（公開の順で）まとめる：{"中1": [動画ID…], "中1英語": […]}。予約中のものは入れない。"""
+    """公開ずみの動画を、再生リストごとに（公開の順で）まとめる：{"中1": [動画ID…], "中1英語": […], "中学英語": […]}。予約中のものは入れない。"""
     recs = []
     for p in glob.glob(os.path.join(QUEUE, "done", "*.json")):
         rec, qp = json.load(open(p, encoding="utf-8")), os.path.join(QUEUE, os.path.basename(p))
@@ -218,7 +221,7 @@ def playlist_plan(now):
         grade = re.match(r"【([中高][1-3])", q["title"])   # 題名の【中1英語】【高1数学I】から学年
         sub = next((s for s in ("英語", "数学", "理科", "社会") if {"中学" + s, "高校" + s} & set(q.get("tags", []))), None)
         if grade and sub:
-            for key in (grade[1], grade[1] + sub):
+            for key in (grade[1], grade[1] + sub, grade[1][0].replace("高", "高校").replace("中", "中学") + sub):
                 plan.setdefault(key, []).append(vid)
     return {k: v for k, v in plan.items() if len(v) >= PLAYLIST_MIN}
 
@@ -252,10 +255,10 @@ def cmd_playlists(tok):
         if key in mine:
             have = {i["contentDetails"]["videoId"] for i in list_all(tok, "playlistItems", part="contentDetails", playlistId=mine[key])}
         elif ops < MAX_PLAYLIST_OPS:
-            g = ("j" if key[0] == "中" else "h") + key[1]
-            body = {"snippet": {"title": f"【{key}】1分で覚えるショート" + ("" if len(key) > 2 else "（全教科）"), "defaultLanguage": "ja",
-                                "description": f"{key}の内容を、1本約1分・クイズつきでまとめています。\n"
-                                               f"アプリで続きを見る（無料）：https://eknobioe.github.io/study-shorts/?g={g}\n\n（自動リスト：{key}）"},
+            g = f"?g={'j' if key[0] == '中' else 'h'}{key[1]}" if key[1].isdigit() else ""
+            body = {"snippet": {"title": f"【{key}】会話でわかる！1分ショート" + ("" if len(key) > 2 else "（全教科）"), "defaultLanguage": "ja",
+                                "description": f"{key}の内容を、先生と生徒の会話で、1本約30秒・クイズつきでまとめています。\n"
+                                               f"アプリで続きを見る（無料）：https://eknobioe.github.io/study-shorts/{g}\n\n（自動リスト：{key}）"},
                     "status": {"privacyStatus": "public"}}
             mine[key] = http("POST", f"{API}/playlists?part=snippet,status", json.dumps(body).encode(), head)["id"]
             ops += 1
@@ -314,6 +317,26 @@ def cmd_retire(tok):
     return 1 if bad else 0
 
 
+def picks(now, force=0):
+    """今日これから上げる予定（列の前から、今日のこりの本数だけ）。force は本数を決めてためすとき。"""
+    done_dir = os.path.join(QUEUE, "done")
+    recs = [json.load(open(p, encoding="utf-8")) for p in glob.glob(os.path.join(done_dir, "*.json"))]
+    today = now.astimezone(JST).date()
+    left = force or len(HOURS) - sum(parse(r["uploaded_at"]).astimezone(JST).date() == today for r in recs if r.get("uploaded_at"))
+    wait = [p for p in sorted(glob.glob(os.path.join(QUEUE, "*.json")), key=lambda p: int(os.path.basename(p).split("-")[0]))   # 番号の順（100本をこえても順番どおり）
+            if not os.path.exists(os.path.join(done_dir, os.path.basename(p)))]
+    return wait[:max(0, left)], max((parse(r["publish_at"]) for r in recs), default=None)
+
+
+def cmd_next(mode):
+    """組み立てる動画の id を GitHub Actions に渡す。上げない日（PAUSE・鍵なし・今日の分は終わり）は空。film は上げずに4本だけ組み立てる。"""
+    stop = mode != "film" and (mode != "upload" or os.path.exists(os.path.join(QUEUE, "PAUSE")) or not os.environ.get("YT_REFRESH_TOKEN"))
+    paths = [] if stop else picks(dt.datetime.now(dt.timezone.utc), len(HOURS) if mode == "film" else 0)[0]
+    ids = [json.load(open(p, encoding="utf-8"))["short"] for p in paths]
+    print("ids=" + json.dumps(ids))
+    return 0
+
+
 def cmd_upload(tok):
     if os.path.exists(os.path.join(QUEUE, "PAUSE")):
         print("youtube-queue/PAUSE があるので、動画は上げません（作り直し中）")
@@ -321,18 +344,18 @@ def cmd_upload(tok):
     done_dir = os.path.join(QUEUE, "done")
     os.makedirs(done_dir, exist_ok=True)
     now = dt.datetime.now(dt.timezone.utc)
-    records = [json.load(open(p, encoding="utf-8")) for p in glob.glob(os.path.join(done_dir, "*.json"))]
-    today = now.astimezone(JST).date()
-    left = len(HOURS) - sum(parse(r["uploaded_at"]).astimezone(JST).date() == today for r in records if r.get("uploaded_at"))
-    if left <= 0:
-        print(f"今日はもう{len(HOURS)}本上げているので、何もしません（1日{len(HOURS)}本）")
+    todo, last = picks(now)
+    if not todo:
+        print(f"上げるものはありません（今日の{len(HOURS)}本は終わり、または列が空）")
         return 0
-    last = max((parse(r["publish_at"]) for r in records), default=None)
-    for path in sorted(glob.glob(os.path.join(QUEUE, "*.json")), key=lambda p: int(os.path.basename(p).split("-")[0])):   # 番号の順（100本をこえても順番どおり）
+    missing = 0
+    for path in todo:
         name = os.path.basename(path)
-        if os.path.exists(os.path.join(done_dir, name)):
-            continue
         q = json.load(open(path, encoding="utf-8"))
+        if not os.path.exists(os.path.join(ROOT, q["video"])):
+            print(f"{name}: 動画を組み立てられていないので、とばします（次の日にもう一度）")
+            missing += 1
+            continue
         when = parse(q["publish_at"]) if q.get("publish_at") else next_slot(now, last)
         snippet = {"title": q["title"][:100], "description": q["description"][:5000], "tags": q.get("tags", [])[:30],
                    "categoryId": q.get("category_id", "27"), "defaultLanguage": q.get("language", "ja"),
@@ -346,15 +369,14 @@ def cmd_upload(tok):
                "uploaded_at": now.strftime("%Y-%m-%dT%H:%M:%SZ")}
         json.dump(rec, open(os.path.join(done_dir, name), "w", encoding="utf-8"), ensure_ascii=False, indent=2)
         print(f"{name}: 予約で上げました {rec['url']}（公開 {rec['publish_at']}）")
-        last, left = when, left - 1
-        if left <= 0:
-            return 0
-    print("上げるものがもうありません（キューは空です）")
-    return 0
+        last = when
+    return 1 if missing else 0
 
 
 def main(argv):
     mode = (argv[:1] or ["upload"])[0]
+    if mode == "next":
+        return cmd_next(argv[1] if len(argv) > 1 else "upload")
     cmds = {"upload": cmd_upload, "check": cmd_check, "comments": cmd_comments, "reply": cmd_reply, "playlists": cmd_playlists, "retire": cmd_retire}
     if mode not in cmds:
         raise SystemExit(f"知らない動かし方です: {mode}（upload / check / comments / reply / playlists / retire）")

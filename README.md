@@ -1,16 +1,19 @@
-# 勉強ショート
+# スキマ勉強ショート
 
-ショート動画のように、スライドを1枚ずつ見て覚える、中1〜高3向けの勉強アプリです。学年を選べます。単元ごとに、最後にクイズがあります。
+先生（ねこ）と生徒（ペンギン）の会話を1本30秒くらい見て、3択クイズに答える、中1〜高3向けの勉強アプリです。無料で、登録も広告もありません。記録は、その端末の中だけに残ります。
 
-- 開き方：`index.html` をブラウザで開く（公開後は GitHub Pages のページから開けます）
-- 音声：VOICEVOX:No.7／Kokoro-82M（Apache-2.0、英語の部分）
-- 作り方・音声の作り直しは、元のリポジトリの `projects/study-shorts/` で行い、ここには完成したファイルだけを置きます
+- 開く：https://eknobioe.github.io/study-shorts/ （学年つき `?g=j1`〜`h3`、1本を直接 `&s=en-01`）
+- 音声：VOICEVOX:No.7／VOICEVOX:白上虎太郎／Kokoro-82M（Apache-2.0。英語の読み上げ）
+- 使っているもの：three.js（MIT）、Noto Emoji（Apache-2.0）、svgmoji（MIT）、M PLUS Rounded 1c（SIL OFL 1.1）、world-atlas（ISC）
+- 作り方・直し方は、元のリポジトリの `projects/study-shorts/` にあります。ここのファイルは `refill.sh` が写すので、直接は直しません（`.github/` と `youtube-queue/` の記録は別）
 
-## ショート動画
+## ショート動画（YouTube）
 
-アプリの1つの単元を1本の縦動画（1080x1920・40〜50秒前後）にして、YouTube ショートに毎日2本（18時と21時）、予約で上げます。
+アプリと同じ絵と声から、縦の動画（1080x1920）を毎朝自動で組み立てて、予約で上げます。
 
-- 動画：`videos/<パックid>.mp4`。作り方は元のリポジトリの `projects/study-shorts/video/make_video.py`
-- 投稿の予定：`youtube-queue/<番号>-<id>.json`（中1〜高3と教科をまぜた順）。日付は入れず、動かした日から順に、日本時間 18:00 公開の予約で上げます
-- 自動で上げる仕組み：`.github/workflows/youtube.yml`（毎朝 7:00 日本時間。手で動かすときは Actions の「YouTube」で `upload` か、鍵の確認だけの `check`）。上げた記録は `youtube-queue/done/` に残ります
-- 鍵（Secrets の `YT_CLIENT_ID`・`YT_CLIENT_SECRET`・`YT_REFRESH_TOKEN`）は登録ずみです
+- 本数：1日4本（英語・数学・理科・社会を1本ずつ）。公開は 16:00・18:00・21:00・次の日の 7:00
+- 仕組み：`.github/workflows/youtube.yml`（毎朝 7:00）。組み立ては `video/film.js`、上げるのは `.github/scripts/yt_upload.py`。動画のファイルはリポジトリに残しません
+- 予定：`youtube-queue/<番号>-<id>.json`。上げた記録は `youtube-queue/done/`。非公開にした前の動画の記録は `youtube-queue/retired/`
+- 再生リスト：学年と教科ごとに、公開ずみが3本たまったら自動で作り、そのあとも自動で足します
+- 止めたいとき：`youtube-queue/PAUSE` という空のファイルを置く（消すと再開）
+- 手で動かす：Actions の「YouTube」で、`upload`（毎朝と同じ）、`film`（組み立てるだけ）、`check`（鍵の確認）、`playlists`（再生リストだけ）など

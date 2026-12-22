@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><style>@font-face{font-family:Study;src:url(../fonts/study.woff2);font-weight:100 900}body{margin:0}</style><canvas id="c" width="1080" height="1920"></canvas>
+<script src="../engine.js"></script><script src="../data/en.js"></script><script src="../data/ma.js"></script><script src="../data/sc.js"></script><script src="../data/so.js"></script>
+<script>
+// 動画の1コマを描くページ（film.js が開く）。open(id) → frame(秒)
+const cv = document.getElementById('c'), g = cv.getContext('2d'); let show;
+const add = (src) => new Promise((r, x) => { const s = document.createElement('script'); s.src = src; s.onload = r; s.onerror = () => x(new Error(src)); document.head.append(s); });
+window.open1 = async (id, app) => { const p = PACKS.find((p) => p.shorts.some((s) => s.id === id)), s = { ...p.shorts.find((s) => s.id === id), subject: p.subject }; await add(`../audio/${id}.js`); show ??= StudyShow({ q: 1, app }); await show.load(s, T[id], '../'); return { d: T[id].d, e: T[id].e, miss: window.ART_MISS ?? [] }; };
+window.frame = (t) => { show.draw(t); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(show.gl, 0, 0, 1080, 1920); show.over(g, t); };
+</script>
