@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f3e9d7">
   <title>スキマ勉強ショート（仮）</title>
-  <meta name="claude:search" content="中学生向けの勉強アプリ。短い動画のような説明スライドを縦にスワイプして見て、見終わるとすぐ3択クイズに答える。正解で経験値がたまり、レベル・連続日数・1日の目標が表示される。紙を切り貼りしたようなベージュとオレンジ色の見た目で、英語・数学・理科・社会を選べる。">
+  <meta name="claude:search" content="中学生・高校生（中1〜高3）向けの勉強アプリ。短い動画のような説明スライドを縦にスワイプして見て、見終わるとすぐ3択クイズに答える。正解で経験値がたまり、レベル・連続日数・1日の目標が表示される。紙を切り貼りしたようなベージュとオレンジ色の見た目で、学年（中1〜高3）と、英語・数学・理科・社会を選べる。">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="app" id="app">
     <header class="top">
+      <select class="grade-sel" id="gradeSel" aria-label="学年でしぼる"></select>
       <nav class="chips" id="chips" aria-label="教科でしぼる"></nav>
       <button class="hud" id="profileBtn" type="button" aria-label="きろくを見る">
         <span class="ring" id="ring"><b id="ringNum">0</b></span>
@@ -22,6 +23,7 @@
       <div class="start-card">
         <h1>スキマ勉強ショート</h1>
         <p>1本30秒。見て、聞いて、クイズに答えよう。</p>
+        <div class="grade-pick"><b>学年をえらぶ</b><div id="startGrades" role="group" aria-label="学年をえらぶ"></div></div>
         <button class="btn main" type="button" id="startSound">音ありで見る</button>
         <button class="btn" type="button" id="startMute">音なしで見る</button>
         <small>音声：VOICEVOX:No.7／Kokoro-82M（Apache-2.0）</small>

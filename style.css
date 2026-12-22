@@ -131,7 +131,7 @@ button:focus-visible, .feed:focus-visible { outline: 3px solid var(--ink); outli
 .v-stack .band:nth-child(1) { background: #f1d7a8; }
 .v-stack .band:nth-child(2) { background: #dcb783; }
 .v-stack .band:nth-child(3) { background: #bf9466; color: #fff; }
-.v-svg svg { width: 100%; max-width: 300px; height: auto; align-self: center; animation: fade .6s both; }
+.v-svg svg { overflow: visible; width: 100%; max-width: 300px; height: auto; align-self: center; animation: fade .6s both; }
 .v-svg .shape { fill: color-mix(in srgb, var(--c) 28%, transparent); stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
 .v-svg .ln { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; fill: none; }
 .v-svg .ln2 { stroke: var(--c); stroke-width: 3.5; stroke-linecap: round; fill: none; }
@@ -218,3 +218,15 @@ button:focus-visible, .feed:focus-visible { outline: 3px solid var(--ink); outli
 .start-card .btn.main { flex: none; }
 .start-card small { font-size: 12px; color: var(--ink-soft); }
 .credit { margin-top: 8px; }
+
+/* ---------- 学年（中1〜高3） ---------- */
+.grade-sel { flex: none; min-height: 44px; width: 84px; padding: 0 6px; border: 2px solid var(--ink); border-radius: 12px; background: var(--ink); color: #fff; font: inherit; font-size: 14px; font-weight: 800; }
+.grade-sel:focus-visible { outline: 3px solid var(--terra); outline-offset: 2px; }
+.grade-pick b { font-size: 14px; }
+.grade-pick div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.grade-pick .chip:first-child { grid-column: 1 / -1; }
+/* 学年と4教科が、横に動かさなくても見えるように詰める（レベルは「きろく」で見られる） */
+.top .lv { display: none; }
+.top .hud { padding: 0 5px; }
+.top .grade-sel { width: 78px; padding: 0 3px; }
+.top .chip { padding: 0 6px; font-size: 13px; }

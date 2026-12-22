@@ -208,7 +208,7 @@ def cmd_upload(tok):
         print("今日はもう1本上げているので、何もしません（1日1本）")
         return 0
     last = max((parse(r["publish_at"]) for r in records), default=None)
-    for path in sorted(glob.glob(os.path.join(QUEUE, "*.json"))):
+    for path in sorted(glob.glob(os.path.join(QUEUE, "*.json")), key=lambda p: int(os.path.basename(p).split("-")[0])):   # 番号の順（100本をこえても順番どおり）
         name = os.path.basename(path)
         if os.path.exists(os.path.join(done_dir, name)):
             continue

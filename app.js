@@ -5,6 +5,10 @@
   const SUBJECTS = ["すべて", "英語", "数学", "理科", "社会"];
   const SUBJ_CLASS = { "英語": "en", "数学": "ma", "理科": "sc", "社会": "so" };
   const SUBJ_COLOR = { "英語": "#c96442", "数学": "#4a7c9b", "理科": "#5f8a4f", "社会": "#c9962f" };
+  // 学年：1〜3＝中1〜中3、4〜6＝高1〜高3（data.js の grade）。0＝全学年
+  const GRADES = [1, 2, 3, 4, 5, 6];
+  const gradeName = (g) => !g ? "全学年" : g <= 3 ? "中" + g : "高" + (g - 3);
+  const GRADE_KEY = "sukima-grade-v1";
   const KEY = "sukima-study-v1";
   const GOAL = 5;
   const XP_FIRST_OK = 10, XP_FIRST_NG = 3, XP_AGAIN_OK = 2, XP_AGAIN_NG = 1;
@@ -160,8 +164,19 @@
       this.stage.appendChild(el("h2", "big", rich(sl.big)));
       if (sl.viz) this.stage.appendChild(viz(sl.viz));
       this.cap.textContent = sl.cap;
+      this.fit();
       this.segs.forEach((b, j) => { b.style.transform = "scaleX(" + (j < i ? 1 : 0) + ")"; });
       speak(this.s.id + "-" + (i + 1));
+    }
+    fit() {   // 背の高い図は、見出しや図の端が切れないように、入る大きさまで縮める（それ以外はそのまま）
+      const st = this.stage, k = [...st.children], cs = getComputedStyle(st);
+      const room = st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - parseFloat(cs.rowGap) * (k.length - 1) - 6;
+      if (room <= 0) return;
+      const high = () => k.reduce((h, e) => h + e.offsetHeight * (e.style.zoom || 1), 0);
+      const pic = this.s.slides[this.idx].viz ? k[k.length - 1] : null, low = pic && pic.classList.contains("v-svg") ? 0.56 : 0.76;
+      if (pic) for (let z = 1; z > low && high() > room; z -= 0.04) pic.style.zoom = (z - 0.04).toFixed(2);   // まず図だけを縮める（見出しの文字は大きいまま）
+      const p = pic ? pic.style.zoom || 1 : 1;
+      for (let z = 1; z > 0.7 && high() > room; z -= 0.04) k.forEach((e) => { e.style.zoom = ((z - 0.04) * (e === pic ? p : 1)).toFixed(2); });
     }
     step(d) {
       if (!this.run) return;
@@ -189,9 +204,32 @@
 
   let feed, cards = [], current = null, observer = null, filter = "すべて";
   const allShorts = () => (window.PACKS || []).flatMap((p) => p.shorts);
+  // リンクで学年とショートを指定できる：?g=j1〜j3・h1〜h3、&s=<id>（YouTube の説明欄から、その学年のアプリが開く）
+  let grade = 0, firstId = "";
+  try {
+    grade = +localStorage.getItem(GRADE_KEY) || 0;
+    const u = new URLSearchParams(location.search), m = /^([jh])([1-3])$/.exec(u.get("g") || "");
+    if (m) grade = +m[2] + (m[1] === "h" ? 3 : 0);
+    firstId = u.get("s") || "";
+  } catch (e) { /* 読めなければ全学年 */ }
+  if (!GRADES.includes(grade)) grade = 0;
+  function setGrade(g) {
+    grade = g; firstId = "";
+    try { localStorage.setItem(GRADE_KEY, String(g)); } catch (e) { /* 保存できなくても動く */ }
+    paintGrade(); renderFeed();
+  }
+  function paintGrade() {
+    $("#gradeSel").value = String(grade);
+    document.querySelectorAll("#startGrades .chip").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.g === grade)));
+  }
 
   function ordered() {
-    const list = allShorts().filter((s) => filter === "すべて" || s.subject === filter);
+    const list = allShorts().filter((s) => (filter === "すべて" || s.subject === filter) && (!grade || s.grade === grade));
+    const first = list.find((s) => s.id === firstId);
+    if (first) return [first].concat(mixed(list.filter((s) => s !== first)));
+    return mixed(list);
+  }
+  function mixed(list) { // 「すべて」のときは教科をまぜる
     if (filter !== "すべて") return list;
     const groups = {};
     list.forEach((s) => (groups[s.subject] = groups[s.subject] || []).push(s));
@@ -205,7 +243,7 @@
     c.dataset.id = s.id; c.dataset.subject = s.subject; c.setAttribute("aria-label", s.title);
     c.innerHTML = `<div class="bg"><i></i><i></i><i></i></div>
       <div class="prog">${s.slides.map(() => "<span><b></b></span>").join("")}</div>
-      <div class="meta"><span class="tag">中${s.grade} ${esc(s.subject)}</span><span class="ttl">${esc(s.title)}</span>
+      <div class="meta"><span class="tag">${gradeName(s.grade)} ${esc(s.course || s.subject)}</span><span class="ttl">${esc(s.title)}</span>
         <button class="snd" type="button" aria-pressed="false">音声 オフ</button></div>
       <div class="stage" role="button" aria-label="タップで一時停止・再開"></div>
       <div class="cap"></div><div class="paused" hidden>一時停止中（タップで再開）</div><div class="quiz" hidden></div>`;
@@ -226,7 +264,8 @@
 
   function buildEnd() {
     const c = el("section", "card end");
-    c.innerHTML = `<h2>ぜんぶ見たよ！</h2><p>お疲れさま。もう一度見直すと、<br>もっとよく覚えられるよ。</p>
+    c.innerHTML = `${cards.length ? "<h2>ぜんぶ見たよ！</h2><p>お疲れさま。もう一度見直すと、<br>もっとよく覚えられるよ。</p>"
+      : `<h2>準備中だよ</h2><p>${gradeName(grade)}の${esc(filter)}は、まだありません。<br>毎週ふえるので、楽しみにしていてね。</p>`}
       <button class="btn main" type="button" data-act="top">最初にもどる</button>
       <button class="btn" type="button" data-act="stats">きろくを見る</button>`;
     c.addEventListener("click", (e) => {
@@ -380,11 +419,21 @@
       });
       chips.appendChild(b);
     });
+    const sel = $("#gradeSel");
+    [0].concat(GRADES).forEach((g) => {
+      const o = el("option", "", gradeName(g)); o.value = String(g); sel.appendChild(o);
+      const b = el("button", "chip", gradeName(g)); b.type = "button"; b.dataset.g = String(g);
+      b.addEventListener("click", () => setGrade(g));
+      $("#startGrades").appendChild(b);
+    });
+    sel.addEventListener("change", () => { setGrade(+sel.value); sel.blur(); });
+    paintGrade();
     $("#profileBtn").addEventListener("click", openSheet);
     $("#sheetClose").addEventListener("click", closeSheet);
     $("#sheetBack").addEventListener("click", closeSheet);
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && sheetOpen) { closeSheet(); return; }
+      if (e.target.id === "gradeSel") return;
       if (sheetOpen || e.metaKey || e.ctrlKey || e.altKey) return;
       const onBtn = e.target.closest && e.target.closest("button");
       const p = current && current._p;
