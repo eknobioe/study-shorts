@@ -1,4 +1,4 @@
-# 毎日1本、勉強ショートを YouTube に予約で上げ、コメントを集めて返信を出す（無料の GitHub Actions）。中身は .github/scripts/yt_upload.py
+# 毎日2本、勉強ショートを YouTube に予約で上げ、コメントを集めて返信を出す（無料の GitHub Actions）。中身は .github/scripts/yt_upload.py
 # 鍵（YT_CLIENT_ID・YT_CLIENT_SECRET・YT_REFRESH_TOKEN）が Secrets に入るまでは、何もしないで終わる。
 name: YouTube
 
@@ -9,10 +9,10 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "upload（返信を出す→次の1本を予約→コメントを集める→再生リスト） / check（鍵の確認） / comments（コメントを集めるだけ） / reply（返信を出すだけ） / playlists（再生リストだけ）"
+        description: "upload（返信を出す→次の2本を予約→コメントを集める→再生リスト） / check（鍵の確認） / comments（コメントを集めるだけ） / reply（返信を出すだけ） / playlists（再生リストだけ）"
         default: upload
   schedule:
-    - cron: "0 22 * * *"             # 毎朝 7:00（日本時間）。次の1本を、その日の 18:00 公開で予約する
+    - cron: "0 22 * * *"             # 毎朝 7:00（日本時間）。次の2本を、その日の 18:00 と 21:00 の公開で予約する
 
 permissions:
   contents: write

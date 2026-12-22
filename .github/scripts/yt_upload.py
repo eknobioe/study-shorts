@@ -1,6 +1,6 @@
-"""YouTube に、YouTube Data API（無料）で毎日1本、予約で上げる。GitHub Actions（.github/workflows/youtube.yml）が動かす。
+"""YouTube に、YouTube Data API（無料）で毎日2本、予約で上げる。GitHub Actions（.github/workflows/youtube.yml）が動かす。
 
-  python3 .github/scripts/yt_upload.py upload   # youtube-queue/*.json の次の1本を「予約」で上げる（1日1本）
+  python3 .github/scripts/yt_upload.py upload   # youtube-queue/*.json の次の2本を「予約」で上げる（1日2本）
   python3 .github/scripts/yt_upload.py check    # 鍵が正しいか、どのチャンネルにつながっているかを表示するだけ
   python3 .github/scripts/yt_upload.py comments # まだ返信していないコメントを comments/inbox.json に書く
   python3 .github/scripts/yt_upload.py playlists # 公開ずみの動画を、学年・学年と教科ごとの再生リストに入れる（なければ作る）
@@ -15,12 +15,12 @@ comments/replies/<日付>.json に push する → push でこの Actions が re
 1つでも空なら「鍵がまだないので何もしない」と出して、エラーにせず終わる。
 
 youtube-queue/<番号>-<id>.json の中身:
-  {"video": "videos/en-01.mp4", "title": "...", "description": "...", "publish_hour_jst": 18,
+  {"video": "videos/en-01.mp4", "title": "...", "description": "...", 
    "tags": [...], "category_id": "27", "language": "ja", "made_for_kids": false}
-日付は入れない。動かした日から順に、日本時間 publish_hour_jst 時に公開する予約で上げる。
-  公開の日 = 「いまから30分後より後の、次の 18:00」と「前に上げた動画の公開の翌日」の遅いほう
+日付も時刻も入れない。動かした日から順に、日本時間 18:00 と 21:00（HOURS）に公開する予約で上げる。
+  公開の日 = いまから30分後より後で、前に上げた動画の公開より後の、いちばん早い枠
 上げたら youtube-queue/done/<名前>.json に動画のIDと公開の日時を書く（2回上げないため。ワークフローがコミットする）。
-1日に上げるのは1本だけ（同じ日にもう上げていたら何もしない）。
+1日に上げるのは枠の数（2本）まで。日本時間の同じ日に上げた分を数える。2026-12-22 かいとさん「二本に」で1本から変更。
 """
 import datetime as dt
 import glob
@@ -38,6 +38,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 QUEUE = os.path.join(ROOT, "youtube-queue")
 JST = dt.timezone(dt.timedelta(hours=9))
 COMMENTS = os.path.join(ROOT, "comments")
+HOURS = (18, 21)    # 毎日の公開の時刻（日本時間）。この数が1日の本数になる
 PLAYLIST_MIN = 3    # 公開ずみがこの本数たまったら、再生リストを作る
 MAX_PLAYLIST_OPS = 20   # 1回に作る・足す数の上限（1つ50ユニット。残りは次の日）
 MAX_REPLIES = 30   # 1回に出す返信の上限（1件50ユニット。1日の上限は10,000）
@@ -77,14 +78,11 @@ def parse(iso):
     return dt.datetime.fromisoformat(iso.replace("Z", "+00:00"))
 
 
-def next_slot(now, hour, last_publish):
-    """いまから30分後より後の、次の「日本時間 hour 時」。前の動画の公開より後（翌日以降）にする。"""
-    t = (now + dt.timedelta(minutes=30)).astimezone(JST).replace(hour=hour, minute=0, second=0, microsecond=0)
-    if t <= now + dt.timedelta(minutes=30):
-        t += dt.timedelta(days=1)
-    if last_publish and t.astimezone(JST).date() <= last_publish.astimezone(JST).date():
-        t = (last_publish.astimezone(JST) + dt.timedelta(days=1)).replace(hour=hour, minute=0, second=0, microsecond=0)
-    return t.astimezone(dt.timezone.utc)
+def next_slot(now, last_publish):
+    """いまから30分後より後で、前の動画の公開より後の、いちばん早い枠（日本時間 HOURS 時）。"""
+    after = max(now + dt.timedelta(minutes=30), last_publish or now)
+    day = after.astimezone(JST).replace(minute=0, second=0, microsecond=0)
+    return min(t for d in (0, 1) for h in HOURS if (t := (day + dt.timedelta(days=d)).replace(hour=h)) > after).astimezone(dt.timezone.utc)
 
 
 def get(tok, path, **params):
@@ -277,8 +275,10 @@ def cmd_upload(tok):
     os.makedirs(done_dir, exist_ok=True)
     now = dt.datetime.now(dt.timezone.utc)
     records = [json.load(open(p, encoding="utf-8")) for p in glob.glob(os.path.join(done_dir, "*.json"))]
-    if any(r.get("uploaded_at", "")[:10] == now.strftime("%Y-%m-%d") for r in records):
-        print("今日はもう1本上げているので、何もしません（1日1本）")
+    today = now.astimezone(JST).date()
+    left = len(HOURS) - sum(parse(r["uploaded_at"]).astimezone(JST).date() == today for r in records if r.get("uploaded_at"))
+    if left <= 0:
+        print(f"今日はもう{len(HOURS)}本上げているので、何もしません（1日{len(HOURS)}本）")
         return 0
     last = max((parse(r["publish_at"]) for r in records), default=None)
     for path in sorted(glob.glob(os.path.join(QUEUE, "*.json")), key=lambda p: int(os.path.basename(p).split("-")[0])):   # 番号の順（100本をこえても順番どおり）
@@ -286,7 +286,7 @@ def cmd_upload(tok):
         if os.path.exists(os.path.join(done_dir, name)):
             continue
         q = json.load(open(path, encoding="utf-8"))
-        when = parse(q["publish_at"]) if q.get("publish_at") else next_slot(now, q.get("publish_hour_jst", 18), last)
+        when = parse(q["publish_at"]) if q.get("publish_at") else next_slot(now, last)
         snippet = {"title": q["title"][:100], "description": q["description"][:5000], "tags": q.get("tags", [])[:30],
                    "categoryId": q.get("category_id", "27"), "defaultLanguage": q.get("language", "ja"),
                    "defaultAudioLanguage": q.get("language", "ja")}
@@ -299,7 +299,9 @@ def cmd_upload(tok):
                "uploaded_at": now.strftime("%Y-%m-%dT%H:%M:%SZ")}
         json.dump(rec, open(os.path.join(done_dir, name), "w", encoding="utf-8"), ensure_ascii=False, indent=2)
         print(f"{name}: 予約で上げました {rec['url']}（公開 {rec['publish_at']}）")
-        return 0
+        last, left = when, left - 1
+        if left <= 0:
+            return 0
     print("上げるものがもうありません（キューは空です）")
     return 0
 
