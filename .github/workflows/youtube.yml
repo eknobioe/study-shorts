@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "upload（返信を出す→次の1本を予約→コメントを集める） / check（鍵の確認） / comments（コメントを集めるだけ） / reply（返信を出すだけ）"
+        description: "upload（返信を出す→次の1本を予約→コメントを集める→再生リスト） / check（鍵の確認） / comments（コメントを集めるだけ） / reply（返信を出すだけ） / playlists（再生リストだけ）"
         default: upload
   schedule:
     - cron: "0 22 * * *"             # 毎朝 7:00（日本時間）。次の1本を、その日の 18:00 公開で予約する

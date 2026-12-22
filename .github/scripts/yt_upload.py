@@ -3,9 +3,10 @@
   python3 .github/scripts/yt_upload.py upload   # youtube-queue/*.json の次の1本を「予約」で上げる（1日1本）
   python3 .github/scripts/yt_upload.py check    # 鍵が正しいか、どのチャンネルにつながっているかを表示するだけ
   python3 .github/scripts/yt_upload.py comments # まだ返信していないコメントを comments/inbox.json に書く
+  python3 .github/scripts/yt_upload.py playlists # 公開ずみの動画を、学年・学年と教科ごとの再生リストに入れる（なければ作る）
   python3 .github/scripts/yt_upload.py reply    # Claude が書いた comments/replies/*.json の返信を出す
 
-毎朝の upload では「返信を出す → 動画を予約 → コメントを集める」を順にする。
+毎朝の upload では「返信を出す → 動画を予約 → コメントを集める → 再生リスト」を順にする。
 コメントへの返信（2026-12-19〜）：comments/inbox.json を毎日の自動タスク（Claude）が読み、
 my-claude-skills の projects/study-shorts/comment-replies.md の決まりで日本語の返信を書いて
 comments/replies/<日付>.json に push する → push でこの Actions が reply で動いて出す。結果は comments/replies/done/。
@@ -25,6 +26,7 @@ import datetime as dt
 import glob
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.parse
@@ -36,6 +38,8 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 QUEUE = os.path.join(ROOT, "youtube-queue")
 JST = dt.timezone(dt.timedelta(hours=9))
 COMMENTS = os.path.join(ROOT, "comments")
+PLAYLIST_MIN = 3    # 公開ずみがこの本数たまったら、再生リストを作る
+MAX_PLAYLIST_OPS = 20   # 1回に作る・足す数の上限（1つ50ユニット。残りは次の日）
 MAX_REPLIES = 30   # 1回に出す返信の上限（1件50ユニット。1日の上限は10,000）
 
 
@@ -199,6 +203,75 @@ def cmd_reply(tok):
     return 1 if bad else 0
 
 
+def playlist_plan(now):
+    """公開ずみの動画を、再生リストごとに（公開の順で）まとめる：{"中1": [動画ID…], "中1英語": […]}。予約中のものは入れない。"""
+    recs = []
+    for p in glob.glob(os.path.join(QUEUE, "done", "*.json")):
+        rec, qp = json.load(open(p, encoding="utf-8")), os.path.join(QUEUE, os.path.basename(p))
+        if rec.get("id") and os.path.exists(qp) and parse(rec["publish_at"]) <= now:
+            recs.append((rec["publish_at"], rec["id"], json.load(open(qp, encoding="utf-8"))))
+    plan = {}
+    for _, vid, q in sorted(recs, key=lambda x: x[0]):
+        grade = re.match(r"【([中高][1-3])", q["title"])   # 題名の【中1英語】【高1数学I】から学年
+        sub = next((s for s in ("英語", "数学", "理科", "社会") if {"中学" + s, "高校" + s} & set(q.get("tags", []))), None)
+        if grade and sub:
+            for key in (grade[1], grade[1] + sub):
+                plan.setdefault(key, []).append(vid)
+    return {k: v for k, v in plan.items() if len(v) >= PLAYLIST_MIN}
+
+
+def list_all(tok, path, **params):
+    items, page = [], {}
+    while True:
+        r = get(tok, path, maxResults=50, **params, **page)
+        items += r.get("items", [])
+        if not r.get("nextPageToken"):
+            return items
+        page = {"pageToken": r["nextPageToken"]}
+
+
+def cmd_playlists(tok):
+    """再生リストを作り、まだ入っていない動画を足す。何があるかは毎回 YouTube に聞く（記録のずれで2つ作らないため）。
+    説明欄の「（自動リスト：中1英語）」が目印。題名は YouTube で変えてもよいが、この目印は消さない。動画は消さない・外さない。"""
+    plan = playlist_plan(dt.datetime.now(dt.timezone.utc))
+    if not plan:
+        print(f"再生リスト：まだ作らない（同じ学年の公開ずみが{PLAYLIST_MIN}本たまったら作る）")
+        return 0
+    mine = {}
+    for p in list_all(tok, "playlists", part="snippet", mine="true"):
+        m = re.search(r"（自動リスト：(.+?)）", p["snippet"].get("description", ""))
+        if m:
+            mine[m[1]] = p["id"]
+    head = {"Authorization": f"Bearer {tok}", "Content-Type": "application/json; charset=UTF-8"}
+    ops, made, added, failed = 0, [], 0, 0
+    for key, vids in plan.items():
+        have = set()
+        if key in mine:
+            have = {i["contentDetails"]["videoId"] for i in list_all(tok, "playlistItems", part="contentDetails", playlistId=mine[key])}
+        elif ops < MAX_PLAYLIST_OPS:
+            g = ("j" if key[0] == "中" else "h") + key[1]
+            body = {"snippet": {"title": f"【{key}】1分で覚えるショート" + ("" if len(key) > 2 else "（全教科）"), "defaultLanguage": "ja",
+                                "description": f"{key}の内容を、1本約1分・クイズつきでまとめています。\n"
+                                               f"アプリで続きを見る（無料）：https://eknobioe.github.io/study-shorts/?g={g}\n\n（自動リスト：{key}）"},
+                    "status": {"privacyStatus": "public"}}
+            mine[key] = http("POST", f"{API}/playlists?part=snippet,status", json.dumps(body).encode(), head)["id"]
+            ops += 1
+            made.append(key)
+        for vid in vids:
+            if vid in have or key not in mine or ops >= MAX_PLAYLIST_OPS:
+                continue
+            ops += 1
+            body = {"snippet": {"playlistId": mine[key], "resourceId": {"kind": "youtube#video", "videoId": vid}}}
+            try:
+                http("POST", f"{API}/playlistItems?part=snippet", json.dumps(body).encode(), head)
+                added += 1
+            except SystemExit as e:   # YouTube で消した動画など。ほかの動画は続ける
+                failed += 1
+                print(f"再生リスト「{key}」に {vid} を足せなかった:", str(e)[:200])
+    print(f"再生リスト：全部で {len(mine)} 個。新しく作った {made or 'なし'}、足した動画 {added}、失敗 {failed}")
+    return 1 if failed else 0
+
+
 def cmd_upload(tok):
     done_dir = os.path.join(QUEUE, "done")
     os.makedirs(done_dir, exist_ok=True)
@@ -233,9 +306,9 @@ def cmd_upload(tok):
 
 def main(argv):
     mode = (argv[:1] or ["upload"])[0]
-    cmds = {"upload": cmd_upload, "check": cmd_check, "comments": cmd_comments, "reply": cmd_reply}
+    cmds = {"upload": cmd_upload, "check": cmd_check, "comments": cmd_comments, "reply": cmd_reply, "playlists": cmd_playlists}
     if mode not in cmds:
-        raise SystemExit(f"知らない動かし方です: {mode}（upload / check / comments / reply）")
+        raise SystemExit(f"知らない動かし方です: {mode}（upload / check / comments / reply / playlists）")
     for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"):
         if not os.environ.get(k):
             print("鍵がまだないので何もしません（GitHub の Secrets に " + k + " がありません）")
@@ -243,8 +316,8 @@ def main(argv):
     tok = token()
     if mode != "upload":
         return cmds[mode](tok)
-    # 毎朝：返信を出す → 動画を予約 → コメントを集める（返信やコメントで失敗しても、動画の予約は止めない）
-    for step in (cmd_reply, cmd_upload, cmd_comments):
+    # 毎朝：返信を出す → 動画を予約 → コメントを集める → 再生リスト（動画のほかで失敗しても、動画の予約は止めない）
+    for step in (cmd_reply, cmd_upload, cmd_comments, cmd_playlists):
         try:
             rc = step(tok)
             if step is cmd_upload:
