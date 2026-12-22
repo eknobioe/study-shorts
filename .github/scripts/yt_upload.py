@@ -4,7 +4,11 @@
   python3 .github/scripts/yt_upload.py check    # 鍵が正しいか、どのチャンネルにつながっているかを表示するだけ
   python3 .github/scripts/yt_upload.py comments # まだ返信していないコメントを comments/inbox.json に書く
   python3 .github/scripts/yt_upload.py playlists # 公開ずみの動画を、学年・学年と教科ごとの再生リストに入れる（なければ作る）
+  python3 .github/scripts/yt_upload.py retire   # youtube-queue/retired/*.json の動画を非公開にする（消さない。予約も取り消す）
   python3 .github/scripts/yt_upload.py reply    # Claude が書いた comments/replies/*.json の返信を出す
+
+youtube-queue/PAUSE というファイルがある間は、新しい動画を上げない（作り直しの間など）。
+作り直した動画の差し替え：done/<名前>.json を retired/ に移して push → retire を動かす → 次の upload で新しい動画が上がる。
 
 毎朝の upload では「返信を出す → 動画を予約 → コメントを集める → 再生リスト」を順にする。
 コメントへの返信（2026-12-19〜）：comments/inbox.json を毎日の自動タスク（Claude）が読み、
@@ -270,7 +274,42 @@ def cmd_playlists(tok):
     return 1 if failed else 0
 
 
+def cmd_retire(tok):
+    """retired/*.json の動画を非公開にする（動画は消さない。元に戻せる）。結果を読み直して確かめ、private_at を記録する。"""
+    recs = {p: json.load(open(p, encoding="utf-8")) for p in sorted(glob.glob(os.path.join(QUEUE, "retired", "*.json")))}
+    recs = {p: r for p, r in recs.items() if not r.get("private_at")}
+    if not recs:
+        print("非公開にするものはありません")
+        return 0
+    live = {json.load(open(p, encoding="utf-8")).get("id") for p in glob.glob(os.path.join(QUEUE, "done", "*.json"))}
+    bad = 0
+    for p, r in recs.items():
+        if r["id"] in live:
+            raise SystemExit(f"{r['id']} は done にもあります。止めます")
+        items = get(tok, "videos", part="status", id=r["id"]).get("items", [])
+        if not items:
+            print(f"{r['id']}: 見つかりません")
+            bad += 1
+            continue
+        old = items[0]["status"]
+        keep = {k: old[k] for k in ("embeddable", "license", "publicStatsViewable", "selfDeclaredMadeForKids", "containsSyntheticMedia") if k in old}
+        http("PUT", f"{API}/videos?part=status", json.dumps({"id": r["id"], "status": {**keep, "privacyStatus": "private"}}).encode(),
+             {"Authorization": f"Bearer {tok}", "Content-Type": "application/json; charset=UTF-8"})
+        now = get(tok, "videos", part="status", id=r["id"])["items"][0]["status"]
+        ok = now["privacyStatus"] == "private" and not now.get("publishAt")
+        print(f"{r['id']}: {old['privacyStatus']}（予約 {old.get('publishAt', 'なし')}）→ {now['privacyStatus']}（予約 {now.get('publishAt', 'なし')}）{'OK' if ok else '失敗'}")
+        if ok:
+            r["private_at"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            json.dump(r, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+        else:
+            bad += 1
+    return 1 if bad else 0
+
+
 def cmd_upload(tok):
+    if os.path.exists(os.path.join(QUEUE, "PAUSE")):
+        print("youtube-queue/PAUSE があるので、動画は上げません（作り直し中）")
+        return 0
     done_dir = os.path.join(QUEUE, "done")
     os.makedirs(done_dir, exist_ok=True)
     now = dt.datetime.now(dt.timezone.utc)
@@ -308,9 +347,9 @@ def cmd_upload(tok):
 
 def main(argv):
     mode = (argv[:1] or ["upload"])[0]
-    cmds = {"upload": cmd_upload, "check": cmd_check, "comments": cmd_comments, "reply": cmd_reply, "playlists": cmd_playlists}
+    cmds = {"upload": cmd_upload, "check": cmd_check, "comments": cmd_comments, "reply": cmd_reply, "playlists": cmd_playlists, "retire": cmd_retire}
     if mode not in cmds:
-        raise SystemExit(f"知らない動かし方です: {mode}（upload / check / comments / reply / playlists）")
+        raise SystemExit(f"知らない動かし方です: {mode}（upload / check / comments / reply / playlists / retire）")
     for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"):
         if not os.environ.get(k):
             print("鍵がまだないので何もしません（GitHub の Secrets に " + k + " がありません）")
