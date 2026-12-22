@@ -1,5 +1,5 @@
 # 毎日4本（英・数・理・社を1本ずつ）、勉強ショートを組み立てて YouTube に予約で上げ、コメントを集め、再生リストに入れる（無料の GitHub Actions）。
-# 流れ：plan（きょう上げる4本を決める）→ film（4本を同時に組み立てる。1本10分くらい）→ run（上げる・記録する）
+# 流れ：plan（きょう上げる4本を決める）→ film（4本を同時に組み立てる。1本20分くらい）→ run（上げる・記録する）
 # 鍵（YT_CLIENT_ID・YT_CLIENT_SECRET・YT_REFRESH_TOKEN）が Secrets に入るまでは、何もしないで終わる。
 name: YouTube
 
@@ -59,6 +59,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: 動画を組み立てる
         run: mkdir -p videos && NODE_PATH="$RUNNER_TEMP/pw/node_modules" node video/film.js "$ID" --mp4 "videos/$ID.mp4" --w 4 && ls -la videos/*.mp4 | tail -1
+      - name: できた動画を検査する
+        run: bash .github/scripts/check_film.sh "videos/$ID.mp4"
       - uses: actions/upload-artifact@v4
         with:
           name: film-${{ matrix.id }}
