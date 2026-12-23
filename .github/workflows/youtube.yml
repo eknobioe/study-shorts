@@ -13,7 +13,7 @@ on:
         description: "upload（毎朝と同じ） / film（組み立てるだけ。上げない） / check（鍵の確認） / comments / reply / playlists（再生リストだけ） / retire（retired の動画を非公開に）"
         default: upload
   schedule:
-    - cron: "0 22 * * *"             # 毎朝 7:00（日本時間）。次の4本を、16:00・18:00・21:00・次の日の 7:00 の公開で予約する
+    - cron: "0 22 * * *"             # 毎朝 7:00（日本時間）。次の4本を、18:00・20:00・21:00・22:00 の公開で予約する（2026-12-23 に夕方〜夜へ変更）
 
 permissions:
   contents: read

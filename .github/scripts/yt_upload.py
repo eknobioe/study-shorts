@@ -23,7 +23,7 @@ youtube-queue/<番号>-<id>.json の中身:
   {"short": "en-01", "video": "videos/en-01.mp4", "title": "...", "description": "...", 
    "tags": [...], "category_id": "27", "language": "ja", "made_for_kids": false}
 動画の mp4 はリポジトリに置かない。毎朝ワークフローが、台本・声・エンジンから組み立てて videos/ に置く（video/film.js）。
-日付も時刻も入れない。動かした日から順に、日本時間 7:00・16:00・18:00・21:00（HOURS）に公開する予約で上げる。
+日付も時刻も入れない。動かした日から順に、日本時間 18:00・20:00・21:00・22:00（HOURS）に公開する予約で上げる。
   公開の日 = いまから30分後より後で、前に上げた動画の公開より後の、いちばん早い枠
 上げたら youtube-queue/done/<名前>.json に動画のIDと公開の日時を書く（2回上げないため。ワークフローがコミットする）。
 1日に上げるのは枠の数（4本）まで。日本時間の同じ日に上げた分を数える。2026-12-22 かいとさん「各教科1ずつ、毎日4投稿」。
@@ -46,7 +46,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 QUEUE = os.path.join(ROOT, "youtube-queue")
 JST = dt.timezone(dt.timedelta(hours=9))
 COMMENTS = os.path.join(ROOT, "comments")
-HOURS = (7, 16, 18, 21)    # 毎日の公開の時刻（日本時間）。この数が1日の本数になる
+HOURS = (18, 20, 21, 22)    # 毎日の公開の時刻（日本時間）。この数が1日の本数になる
 PLAYLIST_MIN = 3    # 公開ずみがこの本数たまったら、再生リストを作る
 MAX_PLAYLIST_OPS = 20   # 1回に作る・足す数の上限（1つ50ユニット。残りは次の日）
 MAX_REPLIES = 30   # 1回に出す返信の上限（1件50ユニット。1日の上限は10,000）
