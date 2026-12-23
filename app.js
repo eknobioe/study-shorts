@@ -206,7 +206,7 @@
     (async () => {
       try {
         await Promise.all([script('engine.js'), script(`audio/${s.id}.js`)]); T = window.T[s.id]; if (c.dead) return;
-        show ??= window.StudyShow({ q: 0.6, w: SIZES[O.size], app: 1, sm: 1024 }); await show.load(s, T, ''); if (c.dead) return; show.gl.id = 'gl'; show.gl.setAttribute('aria-hidden', 'true'); $('#view').prepend(show.gl); $('.wait0', P).remove(); over.width = 720; over.height = 1280; c.ph = 'play'; c.raf = requestAnimationFrame(frame); if (tapped) c.toggle(true); else { c.t = 0.9; icon(); c.t = 0; }
+        show ??= window.StudyShow({ q: 0.6, w: SIZES[O.size], app: 1, sm: 1024, calm: matchMedia('(prefers-reduced-motion: reduce)').matches }); await show.load(s, T, ''); if (c.dead) return; show.gl.id = 'gl'; show.gl.setAttribute('aria-hidden', 'true'); $('#view').prepend(show.gl); $('.wait0', P).remove(); over.width = 720; over.height = 1280; c.ph = 'play'; c.raf = requestAnimationFrame(frame); if (tapped) c.toggle(true); else { c.t = 0.9; icon(); c.t = 0; }
       } catch (e) { console.warn(e); if (c.dead) return; show = null; $('#center').innerHTML = ''; plain(); }
     })();
     function plain() {   // 立体を出せない端末：文字とクイズで学べるようにする
