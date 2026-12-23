@@ -243,6 +243,12 @@ def cmd_playlists(tok):
     if not plan:
         print(f"再生リスト：まだ作らない（同じ学年の公開ずみが{PLAYLIST_MIN}本たまったら作る）")
         return 0
+    ids = list(dict.fromkeys(v for vids in plan.values() for v in vids))
+    seen = {}
+    for i in range(0, len(ids), 50):
+        seen.update((v["id"], v["status"]["privacyStatus"]) for v in get(tok, "videos", part="status", id=",".join(ids[i:i + 50])).get("items", []))
+    hidden = [f"{v}={seen.get(v, 'なし')}" for v in ids if seen.get(v) != "public"]
+    print(f"公開の時刻をすぎた動画 {len(ids)} 本のうち、公開中 {len(ids) - len(hidden)} 本。公開でないもの：{hidden or 'なし'}")
     mine = {}
     for p in list_all(tok, "playlists", part="snippet", mine="true"):
         m = re.search(r"（自動リスト：(.+?)）", p["snippet"].get("description", ""))
@@ -268,8 +274,17 @@ def cmd_playlists(tok):
                 continue
             ops += 1
             body = {"snippet": {"playlistId": mine[key], "resourceId": {"kind": "youtube#video", "videoId": vid}}}
+            url, data = f"{API}/playlistItems?part=snippet", json.dumps(body).encode()
             try:
-                http("POST", f"{API}/playlistItems?part=snippet", json.dumps(body).encode(), head)
+                try:
+                    http("POST", url, data, head)
+                except SystemExit as e:   # リストを作った直後は 409（もうある）などが出ることがある。待って、入っていなければ1回だけ足し直す
+                    if not re.search(r"エラー（(409|5\d\d)）", str(e)):
+                        raise
+                    time.sleep(10)
+                    if not get(tok, "playlistItems", part="id", playlistId=mine[key], videoId=vid).get("items"):
+                        ops += 1
+                        http("POST", url, data, head)
                 added += 1
             except SystemExit as e:   # YouTube で消した動画など。ほかの動画は続ける
                 failed += 1
