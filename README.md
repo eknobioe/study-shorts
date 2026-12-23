@@ -3,7 +3,7 @@
 先生（ねこ）と生徒（ペンギン）の会話を1本30秒くらい見て、3択クイズに答える、中1〜高3向けの勉強アプリです。無料で、登録も広告もありません。記録は、その端末の中だけに残ります。
 
 - 開く：https://eknobioe.github.io/study-shorts/ （学年つき `?g=j1`〜`h3`、1本を直接 `&s=en-01`）
-- 音声：VOICEVOX:No.7／VOICEVOX:白上虎太郎／Kokoro-82M（Apache-2.0。英語の読み上げ）
+- 音声：VOICEVOX:四国めたん／VOICEVOX:白上虎太郎／Kokoro-82M（Apache-2.0。英語の読み上げ）
 - 使っているもの：three.js（MIT）、Noto Emoji（Apache-2.0）、svgmoji（MIT）、M PLUS Rounded 1c（SIL OFL 1.1）、world-atlas（ISC）
 - 作り方・直し方は、元のリポジトリの `projects/study-shorts/` にあります。ここのファイルは `refill.sh` が写すので、直接は直しません（`.github/` と `youtube-queue/` の記録は別）
 

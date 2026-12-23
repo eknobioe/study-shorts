@@ -105,7 +105,7 @@
         <section><h2>この4週間</h2><div class="cal" role="img" aria-label="この4週間で勉強した日は${W.filter((d) => S.days[d]).length}日">${W.map((d) => `<i class="c${Math.min(3, S.days[d] || 0)} ${d === day() ? 'now' : ''}"></i>`).join('')}</div></section>
         <section><h2>教科ごとの正解</h2>${SUBJ.map((x) => { const c = S.subj[x] || { c: 0, t: 0 }; return `<div class="acc s-${KEYS[x]}"><b>${x}</b>${bar(c.t ? c.c / c.t : 0)}<small>${c.t ? `${Math.round(c.c / c.t * 100)}%` : 'まだ'}</small></div>`; }).join('')}</section>
         <section><h2>設定</h2><div class="set"><span>学年</span><button type="button" data-act="grade">${GRADE[grade]}</button></div><div class="set"><span>音</span><button type="button" data-act="sound" aria-pressed="${sound}">${sound ? 'あり' : 'なし'}</button></div><div class="set"><span>話す速さ</span><button type="button" data-act="rate">${O.rate}倍</button></div></section>
-        <section class="note"><h2>このアプリについて</h2><p>ログインも広告もありません。記録は、この端末のブラウザの中だけに保存されます。</p><p>声：VOICEVOX:No.7、VOICEVOX:白上虎太郎、Kokoro-82M（Apache-2.0）<br>イラスト：Noto Emoji（Apache-2.0）ほか　文字：M PLUS Rounded 1c（OFL）<br>立体：three.js（MIT）　地図の形：Natural Earth</p></section>`;
+        <section class="note"><h2>このアプリについて</h2><p>ログインも広告もありません。記録は、この端末のブラウザの中だけに保存されます。</p><p>声：VOICEVOX:四国めたん、VOICEVOX:白上虎太郎、Kokoro-82M（Apache-2.0）<br>イラスト：Noto Emoji（Apache-2.0）ほか　文字：M PLUS Rounded 1c（OFL）<br>立体：three.js（MIT）　地図の形：Natural Earth</p></section>`;
     },
   };
   const TABS = [['home', 'home', 'きょう'], ['list', 'list', '単元'], ['rev', 'rev', '復習'], ['rec', 'rec', 'きろく']];
