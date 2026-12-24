@@ -97,4 +97,11 @@
     ['t:neutral:point', '『〜するつもり』。/前から決めている、予定に使うよ。', { t: 'big', x: 'be going to ＋ 原形', s: '〜する つもり' }],
     ['t:happy:show', '{be|ビー}動詞は、主語で変わる。/[[He is going to]]、だね。', { t: 'table', h: ['主語', 'be動詞'], r: [['I', '**am**'], ['He / She', '**is**'], ['You / They', '**are**']], w: [3, 2] }],
   ], quiz: { question: '彼女は 泳ぐつもりだ。\nShe ___ going to swim.', say: '『彼女は泳ぐつもり』。/入るのは、どれ？', choices: ['am', 'is', 'are'], answer: 1, explain: '主語が[[She]]だから、/[[is]]だよ！' } },
+  { id: 'en-15', grade: 3, title: '現在完了（継続）', hook: 'I live here for…\nどこが まちがい？', lines: [
+    ['s:think', '[[I live here for three years.]]/これ、バツだった。'],
+    ['t:neutral:point', '前から今まで、続いていること。/[[have]]と、過去分詞を使うよ。', { t: 'cmp', a: ['バツ', 'I **live** here', 'for 3 years.'], b: ['マル', 'I **have lived**', 'here for 3 years.'], ok: 'b' }],
+    ['t:happy:show', '3年前から、今まで、/ずっと続いているんだ。', { t: 'time', r: [['3年前', '住み始める'], ['今', 'まだ 住んでいる']] }],
+    ['s:think', '[[for]]と[[since]]は、/どうちがうの？'],
+    ['t:neutral:point', '[[for]]は、続いた長さ。/[[since]]は、始まった時だよ。', { t: 'table', h: ['語', 'うしろに 来るもの'], r: [['**for**', '長さ　3 years'], ['**since**', '始まり　2020']], w: [2, 4] }],
+  ], quiz: { question: 'I have known him ___ 2020.', say: '[[I have known him ___ 2020.]]/入るのは、どれ？', choices: ['for', 'since', 'from'], answer: 1, explain: '2020は、始まった時。/だから、[[since]]だよ！' } },
 ] });
