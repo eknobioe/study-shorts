@@ -90,4 +90,11 @@
     ['t:neutral:point', '[[am]]、[[is]]、[[are]]があれば、/それを、前に出すだけ。', { t: 'table', h: ['文の 動詞', '疑問文'], r: [['be動詞', '**Are** you happy?'], ['一般動詞', '**Do** you like cats?']], w: [2.4, 4.4], hl: 1 }],
     ['t:happy:show', '否定文も、同じ考え方。/[[not]]の場所が、ちがうよ。', { t: 'eq', lines: ['I am **not** happy.', 'I **do not** like cats.'], hl: 1 }],
   ], quiz: { question: 'あなたは 泳ぎますか？\n___ you swim?', say: '『あなたは泳ぎますか』。/入るのは、どれ？', choices: ['Are', 'Do', 'Is'], answer: 1, explain: '[[swim]]は、一般動詞。/だから、[[Do]]だよ！' } },
+  { id: 'en-14', grade: 2, title: 'be going to', hook: 'I going to swim.\nどこが まちがい？', lines: [
+    ['s:think', '[[I going to swim.]]/これ、どこがだめ？'],
+    ['t:neutral:point', '{be|ビー}動詞が、ぬけてるよ。/[[I am going to swim.]]', { t: 'cmp', a: ['バツ', 'I going to', 'swim.'], b: ['マル', 'I **am** going to', 'swim.'], ok: 'b' }],
+    ['s:think', '意味は、/どうなるの？'],
+    ['t:neutral:point', '『〜するつもり』。/前から決めている、予定に使うよ。', { t: 'big', x: 'be going to ＋ 原形', s: '〜する つもり' }],
+    ['t:happy:show', '{be|ビー}動詞は、主語で変わる。/[[He is going to]]、だね。', { t: 'table', h: ['主語', 'be動詞'], r: [['I', '**am**'], ['He / She', '**is**'], ['You / They', '**are**']], w: [3, 2] }],
+  ], quiz: { question: '彼女は 泳ぐつもりだ。\nShe ___ going to swim.', say: '『彼女は泳ぐつもり』。/入るのは、どれ？', choices: ['am', 'is', 'are'], answer: 1, explain: '主語が[[She]]だから、/[[is]]だよ！' } },
 ] });
