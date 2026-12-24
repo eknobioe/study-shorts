@@ -104,4 +104,11 @@
     ['s:think', '[[for]]と[[since]]は、/どうちがうの？'],
     ['t:neutral:point', '[[for]]は、続いた長さ。/[[since]]は、始まった時だよ。', { t: 'table', h: ['語', 'うしろに 来るもの'], r: [['**for**', '長さ　3 years'], ['**since**', '始まり　2020']], w: [2, 4] }],
   ], quiz: { question: 'I have known him ___ 2020.', say: '[[I have known him ___ 2020.]]/入るのは、どれ？', choices: ['for', 'since', 'from'], answer: 1, explain: '2020は、始まった時。/だから、[[since]]だよ！' } },
+  { id: 'en-16', grade: 4, title: '5文型の見分け方', hook: 'made her happy\n第何文型？', lines: [
+    ['s:think', '[[She became a doctor.]]/[[She met a doctor.]]/同じ形に見えるけど？'],
+    ['t:neutral:point', '見分けるコツは、/主語と、うしろの言葉が、/イコールになるかどうか。', { t: 'cmp', a: ['She **became** a doctor.', 'She ＝ 医者', '第2文型 SVC'], b: ['She **met** a doctor.', 'She ≠ 医者', '第3文型 SVO'] }],
+    ['s:think', 'じゃあ、うしろに/2つ来るときは？'],
+    ['t:neutral:point', '今度は、2つの言葉が、/イコールかを見るよ。', { t: 'table', h: ['文', '2つの 関係'], r: [['I gave her a book.', 'her ≠ book → 第4'], ['They call him Ken.', 'him ＝ Ken → **第5**']], w: [3, 3] }],
+    ['t:happy:show', 'イコールなら、補語のC。/ちがえば、目的語のOだよ！', { t: 'flow', i: ['うしろの 言葉を 見る', 'イコール？', '**＝ なら C**　≠ なら O'], hl: 2 }],
+  ], quiz: { question: 'The news made her happy.\n第何文型？', say: '[[The news made her happy.]]/第何文型？', choices: ['第3文型', '第4文型', '第5文型'], answer: 2, explain: '彼女は、うれしい。/[[her]]イコール[[happy]]だから、第5文型だよ！' } },
 ] });
