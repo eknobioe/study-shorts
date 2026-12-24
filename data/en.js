@@ -83,4 +83,11 @@
     ['t:neutral:point', 'そう、これが『倒置』。/意味を、強める形なんだ。', { t: 'eq', lines: ['I **have** never seen it.', 'Never **have I** seen it.'], hl: 1 }],
     ['t:happy:show', '一般動詞なら、[[do]]や[[did]]。/[[Little did I know.]]', { t: 'eq', lines: ['I little knew.', 'Little **did I know**.'], hl: 1 }],
   ], quiz: { question: 'Little ___ that I would win.', say: '[[Little ___ that I would win.]]/入るのは、どれ？', choices: ['I dreamed', 'did I dream', 'I did dream'], answer: 1, explain: '[[Little]]が先頭だから、/[[did I dream]]だよ！' } },
+  { id: 'en-13', grade: 1, title: '疑問文と否定文の作り方', hook: 'Are you like cats?\nどこが まちがい？', lines: [
+    ['s:think', '[[Are you like cats?]]/って書いたら、バツだった。'],
+    ['t:neutral:point', '[[like]]は、一般動詞。/だから、[[Do]]を前に置くよ。', { t: 'cmp', a: ['バツ', '**Are** you', 'like cats?'], b: ['マル', '**Do** you', 'like cats?'], ok: 'b' }],
+    ['s:think', '{be|ビー}動詞のときと、/どう見分けるの？'],
+    ['t:neutral:point', '[[am]]、[[is]]、[[are]]があれば、/それを、前に出すだけ。', { t: 'table', h: ['文の 動詞', '疑問文'], r: [['be動詞', '**Are** you happy?'], ['一般動詞', '**Do** you like cats?']], w: [2.4, 4.4], hl: 1 }],
+    ['t:happy:show', '否定文も、同じ考え方。/[[not]]の場所が、ちがうよ。', { t: 'eq', lines: ['I am **not** happy.', 'I **do not** like cats.'], hl: 1 }],
+  ], quiz: { question: 'あなたは 泳ぎますか？\n___ you swim?', say: '『あなたは泳ぎますか』。/入るのは、どれ？', choices: ['Are', 'Do', 'Is'], answer: 1, explain: '[[swim]]は、一般動詞。/だから、[[Do]]だよ！' } },
 ] });
