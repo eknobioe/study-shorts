@@ -388,13 +388,34 @@ def cmd_upload(tok):
     return 1 if missing else 0
 
 
+def cmd_stats(tok):
+    """チャンネルの全部の動画の数字（再生・高評価・コメント）を youtube-stats.json に書く。読むだけ。"""
+    ch = get(tok, "channels", part="contentDetails,statistics", mine="true")["items"][0]
+    plist = ch["contentDetails"]["relatedPlaylists"]["uploads"]
+    ids = [i["contentDetails"]["videoId"] for i in list_all(tok, "playlistItems", part="contentDetails", playlistId=plist)][:500]
+    rows = []
+    for i in range(0, len(ids), 50):
+        r = get(tok, "videos", part="snippet,statistics,status", id=",".join(ids[i:i + 50]))
+        for v in r.get("items", []):
+            st = v.get("statistics", {})
+            rows.append({"id": v["id"], "title": v["snippet"]["title"], "published_at": v["snippet"]["publishedAt"],
+                         "privacy": v["status"]["privacyStatus"], "publish_at": v["status"].get("publishAt"),
+                         "views": int(st.get("viewCount", 0)), "likes": int(st.get("likeCount", 0)),
+                         "comments": int(st.get("commentCount", 0))})
+    out = {"updated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+           "subscribers": int(ch["statistics"].get("subscriberCount", 0)), "videos": rows}
+    json.dump(out, open(os.path.join(ROOT, "youtube-stats.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(f"数字を書きました：動画 {len(rows)} 本・登録者 {out['subscribers']} 人")
+    return 0
+
+
 def main(argv):
     mode = (argv[:1] or ["upload"])[0]
     if mode == "next":
         return cmd_next(argv[1] if len(argv) > 1 else "upload")
-    cmds = {"upload": cmd_upload, "check": cmd_check, "comments": cmd_comments, "reply": cmd_reply, "playlists": cmd_playlists, "retire": cmd_retire}
+    cmds = {"upload": cmd_upload, "check": cmd_check, "comments": cmd_comments, "reply": cmd_reply, "playlists": cmd_playlists, "retire": cmd_retire, "stats": cmd_stats}
     if mode not in cmds:
-        raise SystemExit(f"知らない動かし方です: {mode}（upload / check / comments / reply / playlists / retire）")
+        raise SystemExit(f"知らない動かし方です: {mode}（upload / check / comments / reply / playlists / retire / stats）")
     for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"):
         if not os.environ.get(k):
             print("鍵がまだないので何もしません（GitHub の Secrets に " + k + " がありません）")
@@ -402,8 +423,8 @@ def main(argv):
     tok = token()
     if mode != "upload":
         return cmds[mode](tok)
-    # 毎朝：返信を出す → 動画を予約 → コメントを集める → 再生リスト（動画のほかで失敗しても、動画の予約は止めない）
-    for step in (cmd_reply, cmd_upload, cmd_comments, cmd_playlists):
+    # 毎朝：返信を出す → 動画を予約 → コメントを集める → 再生リスト → 数字（動画のほかで失敗しても、動画の予約は止めない）
+    for step in (cmd_reply, cmd_upload, cmd_comments, cmd_playlists, cmd_stats):
         try:
             rc = step(tok)
             if step is cmd_upload:
