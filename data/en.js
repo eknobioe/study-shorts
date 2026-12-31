@@ -153,4 +153,18 @@
     ['s:think', '「いっしょに、〜しよう」は？'],
     ['t:happy:show', "[[Let's]]を、つけると、/「〜しよう」の、/さそいになるよ！", { t: 'pic', i: [['⚽', "Let's play soccer."], ['🍙', "Let's eat lunch."], ['🙆', "Yes, let's."]] }],
   ], quiz: { question: '___ play tennis.\n「テニスを しよう」', say: '空らん、[[play tennis.]]/「テニスを、しよう」。/入るのは？', choices: ["Let's", "Don't", 'Be'], answer: 0, explain: "「〜しよう」は、/[[Let's]]で、始めるよ！" } },
+  { id: 'en-23', grade: 2, title: '不定詞の「〜するための」', hook: 'something to drink\nどういう 意味？', lines: [
+    ['s:think', '[[something to drink]]って、/どういう意味？'],
+    ['t:neutral:point', '[[to]]と、動詞の元の形が、/前の名詞を、説明するよ。/「飲むための、何か」だね。', { t: 'eq', lines: ['something **to drink**', '＝ 飲むための 何か'], hl: 0 }],
+    ['t:neutral:point', '名詞のうしろに、/[[to]]を、置くのが、/ポイントだよ。', { t: 'table', h: ['英語', '意味'], r: [['time **to sleep**', 'ねる 時間'], ['a book **to read**', '読むための 本'], ['homework **to do**', 'やるべき 宿題']], w: [3, 3] }],
+    ['s:think', '日本語と、/順番が、逆だね！'],
+    ['t:happy:show', 'そう。名詞が先、/[[to]]の説明が、/あとに来るよ！', { t: 'cmp', a: ['日本語', '① 読むための', '② 本'], b: ['英語', '① a book', '② **to read**'] }],
+  ], quiz: { question: '「京都には 見るべき場所が 多い」\nKyoto has many ___ .', say: '京都には、見るべき場所が、多い。/空らんに、入るのは？', choices: ['places to see', 'to see places', 'see places'], answer: 0, explain: '名詞のうしろに、/[[to see]]を、置くよ！' } },
+  { id: 'en-24', grade: 3, title: '現在完了進行形', hook: '2時間 ずっと 勉強中\n英語で 言うと？', lines: [
+    ['s:think', '「ずっと、〜し続けている」は、/どう言うの？'],
+    ['t:neutral:point', '[[have been]]と、/[[ing]]形を、使うよ。/『現在完了進行形』だ。', { t: 'eq', lines: ['have / has ＋ been ＋ 〜ing'], note: '前から 今まで 続く 動作' }],
+    ['t:neutral:point', '2時間前に、始めて、/今も、ずっと、/勉強しているね。', { t: 'time', r: [['2時間前', '勉強を 始める'], ['今', 'まだ 勉強中']] }],
+    ['s:think', '[[for]]と[[since]]は、/どうちがうの？'],
+    ['t:happy:show', '[[for]]は、期間。/[[since]]は、/始まった時だよ！', { t: 'table', h: ['', '例', '意味'], r: [['for', 'for **two hours**', '2時間'], ['since', 'since **this morning**', 'けさから']], w: [2, 4, 2] }],
+  ], quiz: { question: 'I ___ been running since 7.', say: '[[I]]、空らん、/[[been running since seven.]]/入るのは？', choices: ['have', 'am', 'was'], answer: 0, explain: '[[have been running]]で、/ずっと、走っているよ！' } },
 ] });
