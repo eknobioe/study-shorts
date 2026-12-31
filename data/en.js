@@ -146,4 +146,11 @@
     ['s:think', 'もっと前のことを、/言いたいときは？'],
     ['t:happy:show', '[[Having]]と、過去分詞で、/文の動詞より、/前のことを、表すよ！', { t: 'table', h: ['形', '時'], r: [['Finishing …', '同じ 時'], ['**Having finished** …', 'それより **前**']], w: [3, 3] }],
   ], quiz: { question: '___ the book before,\nI knew the story.', say: '空らん、[[the book before,]]/[[I knew the story.]]/入るのは？', choices: ['Read', 'Having read', 'Not having read'], answer: 1, explain: '知っていたより、前に読んだ。/だから、[[Having read]]だよ！' } },
+  { id: 'en-22', grade: 1, title: "命令文と Let's", hook: 'Be quiet！\nなぜ Be で 始まる？', lines: [
+    ['s:think', '「静かにして」は、/英語で、どう言うの？'],
+    ['t:neutral:point', '命令文は、主語を、とって、/動詞の、元の形で、/始めるよ。', { t: 'flow', i: ['You are quiet.', '主語を とる', '**Be** quiet.'], hl: 2 }],
+    ['t:neutral:point', '「〜しないで」は、/前に、[[Don\'t]]を、/つけるんだ。', { t: 'cmp', a: ['まちがい', 'Not run here.'], b: ['正しい', "**Don't** run here."], ok: 'b' }],
+    ['s:think', '「いっしょに、〜しよう」は？'],
+    ['t:happy:show', "[[Let's]]を、つけると、/「〜しよう」の、/さそいになるよ！", { t: 'pic', i: [['⚽', "Let's play soccer."], ['🍙', "Let's eat lunch."], ['🙆', "Yes, let's."]] }],
+  ], quiz: { question: '___ play tennis.\n「テニスを しよう」', say: '空らん、[[play tennis.]]/「テニスを、しよう」。/入るのは？', choices: ["Let's", "Don't", 'Be'], answer: 0, explain: "「〜しよう」は、/[[Let's]]で、始めるよ！" } },
 ] });
