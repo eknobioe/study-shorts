@@ -8,6 +8,8 @@
   python3 .github/scripts/yt_upload.py retire   # youtube-queue/retired/*.json の動画を非公開にする（消さない。予約も取り消す）
   python3 .github/scripts/yt_upload.py reply    # Claude が書いた comments/replies/*.json の返信を出す
 
+  python3 .github/scripts/yt_upload.py channel  # チャンネルの説明・キーワード・帯の絵を channel/ の中身にする（手で動かすときだけ。前の内容は channel/before.json）
+
 youtube-queue/PAUSE というファイルがある間は、新しい動画を上げない（作り直しの間など）。
 作り直した動画の差し替え：done/<名前>.json を retired/ に移して push → retire を動かす → 次の upload で新しい動画が上がる。
 
@@ -113,6 +115,9 @@ def cmd_check(tok):
     ch = get(tok, "channels", part="snippet,statistics", mine="true")["items"][0]
     print("つながったチャンネル:", ch["snippet"]["title"], "/ 登録者", ch["statistics"].get("subscriberCount"),
           "/ 動画", ch["statistics"].get("videoCount"))
+    sc = scopes(tok)
+    print("鍵の許可:", " ".join(x.rsplit("/", 1)[-1] for x in sc) or "わからない")
+    print("くわしい数字（登録につながった動画・見続けた割合）:", "取れる" if any("yt-analytics" in x for x in sc) else "取れない（yt-analytics.readonly の許可がない）")
     print("コメントの返信:", "できる" if can_reply(tok) else "できない（youtube.force-ssl の許可がない）")
     return 0
 
@@ -388,6 +393,44 @@ def cmd_upload(tok):
     return 1 if missing else 0
 
 
+def history_line(out):
+    at = parse(out["updated_at"])
+    pub = [(v, parse(v.get("publish_at") or v["published_at"])) for v in out["videos"] if v["privacy"] == "public"]
+    return json.dumps({"date": at.astimezone(JST).strftime("%Y-%m-%d"), "at": out["updated_at"], "subs": out["subscribers"], "views": sum(v["views"] for v, _ in pub),
+                       "n": len(pub), "v": {v["id"]: v["views"] for v, t in pub if at - t < dt.timedelta(days=14)}}, ensure_ascii=False, separators=(",", ":"))
+
+
+def cmd_channel(tok):
+    """channel/page.json（説明・キーワード）と channel/banner.jpg を、チャンネルのページに入れる。ほかの設定は読んだまま返す（渡さない項目は消えるため）。"""
+    d = os.path.join(ROOT, "channel")
+    page = json.load(open(os.path.join(d, "page.json"), encoding="utf-8"))
+    read = lambda: get(tok, "channels", part="brandingSettings", mine="true")["items"][0]
+    ch = read()
+    before = os.path.join(d, "before.json")
+    if not os.path.exists(before):   # いちばん最初の内容だけを残す（元に戻すとき用）
+        json.dump(ch["brandingSettings"], open(before, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    bs = {"channel": {**ch["brandingSettings"].get("channel", {}), "description": page["description"], "keywords": page["keywords"]}}
+    if ch["brandingSettings"].get("image"):
+        bs["image"] = dict(ch["brandingSettings"]["image"])
+    img = os.path.join(d, "banner.jpg")
+    if os.path.exists(img):
+        up = http("POST", "https://www.googleapis.com/upload/youtube/v3/channelBanners/insert?uploadType=media", open(img, "rb").read(),
+                  {"Authorization": f"Bearer {tok}", "Content-Type": "image/jpeg"})
+        bs["image"] = {**bs.get("image", {}), "bannerExternalUrl": up["url"]}
+    http("PUT", f"{API}/channels?part=brandingSettings", json.dumps({"id": ch["id"], "brandingSettings": bs}).encode(),
+         {"Authorization": f"Bearer {tok}", "Content-Type": "application/json; charset=UTF-8"})
+    for _ in range(6):   # 書きかえた直後は古い内容が返ることがある
+        time.sleep(10)
+        now = read()["brandingSettings"]
+        ok = {k: now.get("channel", {}).get(k) == page[k] for k in ("description", "keywords")}
+        ok["banner"] = not os.path.exists(img) or bool(now.get("image", {}).get("bannerExternalUrl"))
+        kept = {k: v for k, v in ch["brandingSettings"].get("channel", {}).items() if k not in page and now["channel"].get(k) != v}
+        if all(ok.values()) and not kept:
+            break
+    print("チャンネルのページ：", ok, "／変わってしまったほかの設定：", kept or "なし")
+    return 0 if all(ok.values()) and not kept else 1
+
+
 def cmd_stats(tok):
     """チャンネルの全部の動画の数字（再生・高評価・コメント）を youtube-stats.json に書く。読むだけ。"""
     ch = get(tok, "channels", part="contentDetails,statistics", mine="true")["items"][0]
@@ -405,6 +448,14 @@ def cmd_stats(tok):
     out = {"updated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
            "subscribers": int(ch["statistics"].get("subscriberCount", 0)), "videos": rows}
     json.dump(out, open(os.path.join(ROOT, "youtube-stats.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    # 日ごとの記録（1日1行。v は公開から14日以内の動画の再生）。ためしの効きめを、公開からの日数をそろえて比べるため
+    hist = os.path.join(ROOT, "youtube-history.jsonl")
+    old = [x for x in open(hist, encoding="utf-8").read().splitlines() if x] if os.path.exists(hist) else []
+    line = history_line(out)
+    day = json.loads(line)["date"]
+    old = [x for x in old if json.loads(x)["date"] != day] + [line]
+    with open(hist, "w", encoding="utf-8") as f:
+        f.write("\n".join(old) + "\n")
     print(f"数字を書きました：動画 {len(rows)} 本・登録者 {out['subscribers']} 人")
     return 0
 
@@ -413,9 +464,9 @@ def main(argv):
     mode = (argv[:1] or ["upload"])[0]
     if mode == "next":
         return cmd_next(argv[1] if len(argv) > 1 else "upload")
-    cmds = {"upload": cmd_upload, "check": cmd_check, "comments": cmd_comments, "reply": cmd_reply, "playlists": cmd_playlists, "retire": cmd_retire, "stats": cmd_stats}
+    cmds = {"upload": cmd_upload, "check": cmd_check, "comments": cmd_comments, "reply": cmd_reply, "playlists": cmd_playlists, "retire": cmd_retire, "stats": cmd_stats, "channel": cmd_channel}
     if mode not in cmds:
-        raise SystemExit(f"知らない動かし方です: {mode}（upload / check / comments / reply / playlists / retire / stats）")
+        raise SystemExit(f"知らない動かし方です: {mode}（upload / check / comments / reply / playlists / retire / stats / channel）")
     for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"):
         if not os.environ.get(k):
             print("鍵がまだないので何もしません（GitHub の Secrets に " + k + " がありません）")
