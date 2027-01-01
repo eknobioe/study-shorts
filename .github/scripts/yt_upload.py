@@ -422,7 +422,8 @@ def cmd_channel(tok):
     for _ in range(6):   # 書きかえた直後は古い内容が返ることがある
         time.sleep(10)
         now = read()["brandingSettings"]
-        ok = {k: now.get("channel", {}).get(k) == page[k] for k in ("description", "keywords")}
+        same = lambda k: now.get("channel", {}).get(k, "").replace('"', "") == page[k].replace('"', "")   # いらない「"」は YouTube が外して返す
+        ok = {k: same(k) for k in ("description", "keywords")}
         ok["banner"] = not os.path.exists(img) or bool(now.get("image", {}).get("bannerExternalUrl"))
         kept = {k: v for k, v in ch["brandingSettings"].get("channel", {}).items() if k not in page and now["channel"].get(k) != v}
         if all(ok.values()) and not kept:
