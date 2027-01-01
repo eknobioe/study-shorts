@@ -72,6 +72,9 @@
   const mark = (id) => (state(id) === 'ok' ? `<span class="mk ok">${ic('ok')}正解</span>` : state(id) === 'ng' ? '<span class="mk ng">復習しよう</span>' : '');
   const card = (s, big) => `<button class="card s-${KEYS[s.subject]} ${big ? 'big' : ''}" type="button" data-open="${s.id}">${thumb(s)}<span class="ct"><span class="tag">${tag(s)}</span><b class="tt">${esc(s.title)}</b><span class="hk">${rich(s.hook.replace(/\n/g, '　'))}</span>${mark(s.id)}</span></button>`;
   const bar = (v, c = '') => `<span class="bar ${c}"><i style="width:${Math.round(clamp(v, 0, 1) * 100)}%"></i></span>`;
+  // テスト前のプリント（BOOTH・有料）の案内。値段と「おうちの人に」を必ず書く。商品を足したら PRINTS に1行足す（絵は art/print-*.webp）
+  const PRINTS = [['plan', 'テスト2週間の 計画セット', 9430115, 200], ['anki', '英単語・漢字の 暗記チェック表', 9472568, 200]];
+  const prints = () => `<section class="prints"><h2>テスト前の プリント <small>有料・PDF</small></h2>${PRINTS.map(([k, n, id, yen]) => `<a class="pr" href="https://leveluplifts.booth.pm/items/${id}" target="_blank" rel="noopener"><img src="art/print-${k}.webp" alt="" loading="lazy" width="200" height="200"><span><b>${n}</b><small>${yen}円・A4で印刷して 書きこめる</small><i>BOOTHで 中を見る</i></span></a>`).join('')}<p>買うときは、おうちの人に聞いてからね。動画とクイズは、無料だよ。</p></section>`;
   const PAGES = {
     home() {
       const P = plan(), T = todayIds(), done = P.filter((s) => T.includes(s.id)).length, D = due().length, nx = P.find((s) => !T.includes(s.id)), sk = streak(), l = S.last && BY.get(S.last.id);
@@ -83,7 +86,7 @@
         <div class="grid">${P.map((s) => card(s, 1)).join('')}</div></section>
         ${l && !S.seen[l.id] && !P.includes(l) ? `<section><h2>つづきから</h2>${card(l)}</section>` : ''}
         ${D ? `<button class="revcall" type="button" data-tab="rev">${img('think')}<span><b>復習が ${D}問 あるよ</b><small>忘れかけた今が、いちばん覚えられる</small></span></button>` : ''}
-        <section><h2>教科から えらぶ</h2><div class="subs">${SUBJ.map((x) => { const L = ALL.filter((s) => s.subject === x && inGrade(s)), n = L.filter((s) => S.seen[s.id]).length; return `<button class="sub s-${KEYS[x]}" type="button" data-sub="${x}"><b>${x}</b><small>${n}／${L.length}本</small>${bar(L.length ? n / L.length : 0)}</button>`; }).join('')}</div></section>`;
+        <section><h2>教科から えらぶ</h2><div class="subs">${SUBJ.map((x) => { const L = ALL.filter((s) => s.subject === x && inGrade(s)), n = L.filter((s) => S.seen[s.id]).length; return `<button class="sub s-${KEYS[x]}" type="button" data-sub="${x}"><b>${x}</b><small>${n}／${L.length}本</small>${bar(L.length ? n / L.length : 0)}</button>`; }).join('')}</div></section>${prints()}`;
     },
     list() {
       const w = word.trim().toLowerCase(), hit = (s) => !w || [s.title, s.hook, s.course, s.subject, JSON.stringify(s.lines)].join(' ').toLowerCase().includes(w), L = ALL.filter((s) => (w ? hit(s) : s.subject === sub && inGrade(s))), G = {};
@@ -105,7 +108,7 @@
         <section><h2>この4週間</h2><div class="cal" role="img" aria-label="この4週間で勉強した日は${W.filter((d) => S.days[d]).length}日">${W.map((d) => `<i class="c${Math.min(3, S.days[d] || 0)} ${d === day() ? 'now' : ''}"></i>`).join('')}</div></section>
         <section><h2>教科ごとの正解</h2>${SUBJ.map((x) => { const c = S.subj[x] || { c: 0, t: 0 }; return `<div class="acc s-${KEYS[x]}"><b>${x}</b>${bar(c.t ? c.c / c.t : 0)}<small>${c.t ? `${Math.round(c.c / c.t * 100)}%` : 'まだ'}</small></div>`; }).join('')}</section>
         <section><h2>設定</h2><div class="set"><span>学年</span><button type="button" data-act="grade">${GRADE[grade]}</button></div><div class="set"><span>音</span><button type="button" data-act="sound" aria-pressed="${sound}">${sound ? 'あり' : 'なし'}</button></div><div class="set"><span>話す速さ</span><button type="button" data-act="rate">${O.rate}倍</button></div></section>
-        <section class="note"><h2>このアプリについて</h2><p>ログインも広告もありません。記録は、この端末のブラウザの中だけに保存されます。</p><p>声：VOICEVOX:四国めたん、VOICEVOX:白上虎太郎、Kokoro-82M（Apache-2.0）<br>イラスト：Noto Emoji（Apache-2.0）ほか　文字：M PLUS Rounded 1c（OFL）<br>立体：three.js（MIT）　地図の形：Natural Earth</p></section>`;
+        <section class="note"><h2>このアプリについて</h2><p>ログインも、ほかの会社の広告もありません。有料なのは、ホームで案内しているプリントだけです。記録は、この端末のブラウザの中だけに保存されます。</p><p>声：VOICEVOX:四国めたん、VOICEVOX:白上虎太郎、Kokoro-82M（Apache-2.0）<br>イラスト：Noto Emoji（Apache-2.0）ほか　文字：M PLUS Rounded 1c（OFL）<br>立体：three.js（MIT）　地図の形：Natural Earth</p></section>`;
     },
   };
   const TABS = [['home', 'home', 'きょう'], ['list', 'list', '単元'], ['rev', 'rev', '復習'], ['rec', 'rec', 'きろく']];
